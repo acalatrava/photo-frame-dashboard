@@ -75,6 +75,23 @@ def test_panel_can_try_an_alert_on_one_frame(paired):
     assert c.post("/api/v1/admin/devices/nope/trigger", json={"action": "wake"}).status_code == 404
 
 
+def test_chime_trigger_takes_an_hour_from_zero_to_twenty_three(paired, bare):
+    c, dev, _ = paired
+    h = auth(mint(c, "trigger"))
+    assert bare.post("/api/v1/trigger", headers=h, json={"action": "chime", "hour": 17}).status_code == 200
+    assert last_command()["data"]["hour"] == 17
+    assert bare.post("/api/v1/trigger", headers=h, json={"action": "chime"}).status_code == 200
+    for bad in (24, -1):
+        assert bare.post("/api/v1/trigger", headers=h, json={"action": "chime", "hour": bad}).status_code == 422
+
+
+def test_chime_strikes_and_scene_are_on_by_default():
+    from app.schemas.config import DeviceConfig
+    ch = DeviceConfig().sounds.chime
+    assert ch.strikes is True and ch.scene is True
+    assert DeviceConfig.model_validate({"sounds": {"chime": {"enabled": True}}}).sounds.chime.strikes is True
+
+
 # ------------------------------------------------------------------ alarms
 def alarm(**kw):
     return {"id": "cole", "name": "Colegio", "time": "07:30", "days": [0, 1, 2, 3, 4], "message": "A vestirse", **kw}

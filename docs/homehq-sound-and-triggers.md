@@ -10,6 +10,23 @@ the sound (chime, bell, soft, or say the time aloud). **No molestar** keeps the 
 window may cross midnight (22:00 to 08:00). The master volume of the frame is the same section (it sets Android's media
 volume). The chime never plays while an alarm or alert is on screen.
 
+Two options are on by default once the chime is enabled:
+
+- **Dar las campanadas** — after the chime sound (or the spoken time), the bell strikes once per hour on the 12-hour
+  dial (midnight and noon give twelve), spaced about 2.6 s apart; on the half hour it strikes once. The bell is
+  synthesised in the page (cast-bell partials that fade at their own speed, slightly detuned pairs that beat, a clapper
+  tick and a stone-room reverb), so nothing is downloaded.
+- **Encender el marco y mostrar una animación** — on the hour, if the frame is resting (screen off, clock or night
+  mode), it wakes up and plays a full-screen scene that is different for each of the 24 hours (owl at 3, coffee at 6,
+  balloons at 10, sun at noon, rainbow at 14, sunset at 17, northern lights at 20, fireworks at 21, a galaxy at 23...).
+  Each strike lights one bell on screen, sparkles and pulses the clock, and each hour has its own short phrase. Touching
+  the screen throws sparkles (and pops balloons and bubbles, or launches a firework); the cross in the corner closes it.
+  When it ends the frame goes back to rest unless someone touched it. If somebody is using the frame, only the sound is
+  played. The scenes are drawn on a 640x400 canvas scaled up and only run during the show.
+
+*Probar campanadas y animación de las…* in the same section plays any hour on that frame; the trigger API does it too
+(below). The bell realism and the scene performance on the PF1007L itself have not been judged on the device.
+
 ## Alarms
 
 *Alarmas* in the side bar. Each alarm has a time, the weekdays (none selected means every day) or one specific date, a
@@ -37,8 +54,10 @@ leaked Home Assistant key cannot read or change your configuration. A `read` key
 {"action": "alert", "message": "Llaman a la puerta", "speak": true, "sound": "bell", "duration_s": 20}
 {"action": "wake"}
 {"action": "sleep"}
+{"action": "chime", "hour": 17}
 ```
 
+`chime` plays the bells and the scene of `hour` (0 to 23, the current hour when omitted) with the frame's chime settings.
 `device` is a frame id or name; leave it out for all frames. `show_view` wakes the screen, opens the view (and the
 camera, when given) and keeps it there for `duration_s` seconds (0 keeps it until someone touches the frame), then goes
 back to Today unless someone started using the frame. The reply says which frames received it and which are offline

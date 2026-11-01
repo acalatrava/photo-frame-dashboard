@@ -395,6 +395,10 @@ class ChimeConfig(Strict):
     enabled: bool = False
     every: Literal["hour", "half"] = "hour"
     sound: Literal["chime", "bell", "soft", "speak"] = "chime"
+    # After the sound, one bell strike per hour (a single one on the half hour).
+    strikes: bool = True
+    # On the hour the frame wakes up and shows an animation that is different for each of the 24 hours.
+    scene: bool = True
     quiet: bool = True
     quiet_start: str = "22:00"
     quiet_end: str = "08:00"

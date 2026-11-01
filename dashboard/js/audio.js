@@ -72,6 +72,101 @@
     };
   }
 
+  // ------------------------------------------------------------ bell strikes
+  // Risset's classic bell: eleven inharmonic partials, the upper ones loud but short-lived and a couple of pairs a hertz
+  // or two apart so the tone slowly beats. Each row is [frequency ratio, offset in Hz, amplitude, duration factor].
+  // A clapper tick opens every strike and a small stone-room reverb closes it. The strikes are scheduled a little ahead
+  // on the audio clock so a busy page cannot make them stutter.
+  var PARTIALS = [[0.56, 0, 1, 1], [0.56, 1, 0.67, 0.9], [0.92, 0, 1, 0.65], [0.92, 1.7, 1.8, 0.55], [1.19, 0, 2.67, 0.325], [1.7, 0, 1.67, 0.35],
+    [2, 0, 1.46, 0.25], [2.74, 0, 1.33, 0.2], [3, 0, 1.33, 0.15], [3.76, 0, 1, 0.1], [4.07, 0, 1.33, 0.075]];
+  var PRIME = 349;
+  var STRIKE_GAP = 2.6, STRIKE_TAIL = 8;
+  var noise = null, room = null;
+
+  function noiseBuffer(c) {
+    if (!noise || noise.sampleRate !== c.sampleRate) {
+      noise = c.createBuffer(1, Math.floor(c.sampleRate * 0.3), c.sampleRate);
+      var d = noise.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noise;
+  }
+  function roomImpulse(c) {
+    if (!room || room.sampleRate !== c.sampleRate) {
+      var len = Math.floor(c.sampleRate * 2.8);
+      room = c.createBuffer(2, len, c.sampleRate);
+      for (var ch = 0; ch < 2; ch++) {
+        var d = room.getChannelData(ch), lp = 0;
+        for (var i = 0; i < len; i++) {
+          lp += (Math.random() * 2 - 1 - lp) * 0.35;
+          d[i] = lp * Math.pow(1 - i / len, 2.6);
+        }
+      }
+    }
+    return room;
+  }
+
+  function strike(c, out, t, vel, long) {
+    var bus = c.createGain();
+    bus.gain.value = vel;
+    bus.connect(out);
+    var life = long ? 16 : 12;
+    PARTIALS.forEach(function (p) {
+      var o = c.createOscillator(), g = c.createGain(), end = t + life * p[3];
+      o.type = 'sine';
+      o.frequency.value = PRIME * p[0] + p[1];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(p[2] * 0.08, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+      o.connect(g); g.connect(bus);
+      o.start(t); o.stop(end + 0.05);
+    });
+    var tick = c.createBufferSource(), bp = c.createBiquadFilter(), tg = c.createGain();
+    tick.buffer = noiseBuffer(c);
+    bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.2;
+    tg.gain.setValueAtTime(0.35, t);
+    tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    tick.connect(bp); bp.connect(tg); tg.connect(bus);
+    tick.start(t); tick.stop(t + 0.08);
+  }
+
+  // opts: { volume (1-100), delay (s before the first strike), onStrike(i) }. The handle's stop() fades everything out.
+  function strikes(count, opts) {
+    opts = opts || {};
+    var c = context();
+    var total = (opts.delay || 0) + Math.max(0, count - 1) * STRIKE_GAP + STRIKE_TAIL;
+    if (!c || count < 1) return { stop: function () {}, seconds: 0 };
+    var out = c.createGain(), dry = c.createGain(), wet = c.createGain(), verb = c.createConvolver(), tone = c.createBiquadFilter();
+    out.gain.value = Math.max(0.02, Math.min(1, (opts.volume == null ? 70 : opts.volume) / 100));
+    dry.gain.value = 0.9; wet.gain.value = 0.28;
+    verb.buffer = roomImpulse(c);
+    tone.type = 'lowpass'; tone.frequency.value = 4200;
+    out.connect(dry); out.connect(tone); tone.connect(verb); verb.connect(wet);
+    dry.connect(c.destination); wet.connect(c.destination);
+
+    var start = c.currentTime + 0.1 + (opts.delay || 0), next = 0, timers = [], done = false;
+    function schedule() {
+      while (next < count) {
+        var t = start + next * STRIKE_GAP + (next ? (Math.random() - 0.5) * 0.08 : 0);
+        if (t - c.currentTime > 1.5) return;
+        var i = next++;
+        strike(c, out, Math.max(t, c.currentTime + 0.02), 0.85 + Math.random() * 0.15, i === count - 1);
+        if (opts.onStrike) announce(i, Math.max(0, (t - c.currentTime) * 1000));
+      }
+      clearInterval(pump);
+    }
+    function announce(i, ms) { timers.push(setTimeout(function () { if (!done) opts.onStrike(i); }, ms)); }
+    var pump = setInterval(schedule, 400);
+    schedule();
+    return {
+      seconds: total,
+      stop: function () {
+        done = true; clearInterval(pump); timers.forEach(clearTimeout);
+        try { out.gain.setTargetAtTime(0.0001, c.currentTime, 0.12); setTimeout(function () { out.disconnect(); }, 900); } catch (e) { /* already gone */ }
+      }
+    };
+  }
+
   // Text to speech: the Android engine when the frame has one, the browser's own otherwise (desktop preview).
   function speak(text, volume) {
     if (!text) return false;
@@ -93,7 +188,7 @@
   }
 
   App.audio = {
-    names: Object.keys(SOUNDS), play: play, speak: speak, stopSpeaking: stopSpeaking,
+    names: Object.keys(SOUNDS), play: play, strikes: strikes, STRIKE_GAP: STRIKE_GAP, STRIKE_TAIL: STRIKE_TAIL, speak: speak, stopSpeaking: stopSpeaking,
     seconds: function (name) { return LENGTH[name] || 0; },
     speaks: function () { return N.available ? !N.ttsMissing() : !!window.speechSynthesis; }
   };

@@ -22,7 +22,7 @@ VIEWS = ["home", "settings"] + NAV_ITEMS
 
 
 class TriggerBody(BaseModel):
-    action: Literal["show_view", "alert", "wake", "sleep"]
+    action: Literal["show_view", "alert", "wake", "sleep", "chime"]
     # A frame id or name. Empty means every frame.
     device: str | None = Field(None, max_length=80)
     view: str | None = None
@@ -32,6 +32,8 @@ class TriggerBody(BaseModel):
     speak: bool = False
     sound: Literal["chime", "bell", "soft", "beep", "melody", "none"] = "bell"
     volume: int = Field(80, ge=1, le=100)
+    # With chime: the hour (0-23) whose bells and animation to play; the current hour when missing.
+    hour: int | None = Field(None, ge=0, le=23)
     # How long the screen or the alert stays before the frame goes back to what it was doing. 0 keeps it.
     duration_s: int = Field(30, ge=0, le=900)
 

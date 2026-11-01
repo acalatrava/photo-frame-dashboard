@@ -12,6 +12,7 @@ import './perf.js';
 import './backend.js';
 import './display.js';
 import './audio.js';
+import './magic.js';
 import './alerts.js';
 import './updates.js';
 import './system.js';

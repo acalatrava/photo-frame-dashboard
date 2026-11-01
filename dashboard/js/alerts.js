@@ -32,6 +32,7 @@
   // o: { title, message, sound, speak, volume, duration_s, snooze_min, kicker, onSnooze }
   function show(o) {
     close();
+    App.magic.stop();
     App.display.wake('alert');
     App.resetIdle();
     var a = A.active = { o: o };
@@ -71,14 +72,23 @@
     return a > b ? (m >= a || m < b) : (m >= a && m < b);
   }
 
-  function chime(n, c) {
-    var name = c.sound;
-    if (name === 'speak') {
-      if (App.audio.speaks()) { App.audio.speak(App.t('chime_say', { h: n.getHours(), m: n.getMinutes() }), 70); return; }
-      name = 'chime';
+  // The bells (or the spoken time), then one strike per hour on the 12-hour dial (a single one on the half hour),
+  // with a scene on the screen when it is the hour. c: { sound, strikes, scene }
+  function chime(hour, minute, c) {
+    var name = c.sound, handle = null, lead;
+    if (name === 'speak' && App.audio.speaks()) {
+      App.audio.speak(App.t('chime_say', { h: hour, m: minute }), 70);
+      lead = 4.5;
+    } else {
+      if (name === 'speak') name = 'chime';
+      handle = App.audio.play(name, 70);
+      lead = Math.max(1, handle.seconds - 0.8);
     }
-    App.audio.play(name, 70);
+    var count = c.strikes === false ? 0 : (minute === 0 ? (hour % 12 || 12) : 1);
+    if (c.scene !== false && minute === 0) App.magic.start({ hour: hour, count: count, lead: lead, volume: 70, bell: handle });
+    else if (count) App.audio.strikes(count, { volume: 70, delay: lead });
   }
+  A.chime = chime;
 
   // ------------------------------------------------------------ alarms
   function due(a, n) {
@@ -99,9 +109,9 @@
   App.on('second', function (n) {
     var stamp = ymd(n) + ' ' + two(n.getHours()) + ':' + two(n.getMinutes()), key;
     var c = sounds().chime;
-    if (c && c.enabled && !A.active && (n.getMinutes() === 0 || (c.every === 'half' && n.getMinutes() === 30))) {
+    if (c && c.enabled && !A.active && !App.magic.active && (n.getMinutes() === 0 || (c.every === 'half' && n.getMinutes() === 30))) {
       key = 'c ' + stamp;
-      if (!fired[key]) { fired[key] = 1; if (!quiet(n, c)) chime(n, c); }
+      if (!fired[key]) { fired[key] = 1; if (!quiet(n, c)) chime(n.getHours(), n.getMinutes(), c); }
     }
     alarms().forEach(function (a) {
       key = 'a ' + a.id + ' ' + stamp;
@@ -139,6 +149,10 @@
     if (p.action === 'wake') App.display.wake('trigger');
     else if (p.action === 'sleep') App.display.sleepNow();
     else if (p.action === 'show_view') showView(p);
+    else if (p.action === 'chime') {
+      var now = App.now(), cc = Object.assign({}, sounds().chime, { scene: true });
+      chime(p.hour == null ? now.getHours() : p.hour, 0, cc);
+    }
     else if (p.action === 'alert') {
       show({ kicker: App.t('al_notice'), title: p.message || '', message: p.message, sound: p.sound, speak: !!p.speak,
         volume: p.volume, duration_s: p.duration_s, snooze_min: 0 });

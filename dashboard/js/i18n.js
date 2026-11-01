@@ -6,11 +6,12 @@
   var DICT = {
     es: {
       nav_chores: 'Tareas', nav_cameras: 'Cámaras', ch_shared: 'Casa', cal_week_n: 'Semana {n}', cal_wk: 'Sem.', ch_see_all: 'Ver todas', undo: 'Deshacer', ch_done_toast: 'Hecho: {name}', ch_all_done: '¡Todo hecho!', ch_none: 'Hoy no hay tareas.', ch_none2: 'Disfruta del descanso.', ch_today: 'tareas de hoy',
-      nav_music: 'Música', mu_speakers: 'Altavoces', mu_kicker: 'Spotify', mu_lists: 'Mis listas', mu_search: 'Buscar', mu_search_ph: 'Canción, artista o lista…', mu_speakers: 'Altavoz', mu_nothing: 'No suena nada', mu_nothing2: 'Elige una lista o busca una canción.',
+      nav_music: 'Música', mu_kicker: 'Spotify', mu_lists: 'Mis listas', mu_search: 'Buscar', mu_search_ph: 'Canción, artista o lista…', mu_speakers: 'Altavoz', mu_nothing: 'No suena nada', mu_nothing2: 'Elige una lista o busca una canción.',
       mu_off: 'Spotify no está conectado.', mu_off2: 'Conéctalo desde el panel de administración.', mu_nodev: 'No hay ningún altavoz activo.', mu_nodev2: 'Abre Spotify en uno de tus altavoces y aparecerá aquí.',
       mu_empty: 'Sin resultados.', mu_err: 'No se pudo hablar con Spotify.', mu_track: 'Canción', mu_album: 'Álbum', mu_playlist: 'Lista',
       ch_overdue: 'Pendiente de antes', ch_once: 'Tarea puntual',
       al_alarm: 'Alarma', al_notice: 'Aviso', al_snooze: 'Posponer {n} min', al_stop: 'Parar', al_close: 'Cerrar',
+      chime_h_0: '¡Medianoche! Hora de soñar', chime_h_1: 'La una de la madrugada… shhh', chime_h_2: 'Las luciérnagas hacen guardia', chime_h_3: 'El búho vigila la noche', chime_h_4: 'Llueve suave, ¡qué bien se duerme!', chime_h_5: 'Ya viene el sol', chime_h_6: '¡Buenos días! Café para despertar', chime_h_7: 'Los pájaros dan los buenos días', chime_h_8: 'Un día nuevo asoma entre las nubes', chime_h_9: 'Las mariposas salen a pasear', chime_h_10: '¡Que suban los globos!', chime_h_11: 'Las flores crecen contigo', chime_h_12: '¡Mediodía! El sol está en lo más alto', chime_h_13: 'Pompas para la sobremesa', chime_h_14: 'Tras la lluvia, arcoíris', chime_h_15: 'Las hojas bailan en el aire', chime_h_16: '¡A volar cometas!', chime_h_17: 'El sol se despide', chime_h_18: 'Las golondrinas cierran el día', chime_h_19: 'Pide un deseo al cometa', chime_h_20: 'Auroras para la cena', chime_h_21: '¡Fuegos artificiales!', chime_h_22: 'Nieve para arropar la noche', chime_h_23: 'Polvo de estrellas… a soñar',
       chime_say: function (v) {
         var h = v.h % 12 || 12, q = v.m >= 30 ? ' y media' : '';
         return (h === 1 ? 'Es la una' : 'Son las ' + h) + q;
@@ -77,11 +78,12 @@
     },
     en: {
       nav_chores: 'Chores', nav_cameras: 'Cameras', ch_shared: 'Household', cal_week_n: 'Week {n}', cal_wk: 'Wk', ch_see_all: 'See all', undo: 'Undo', ch_done_toast: 'Done: {name}', ch_all_done: 'All done!', ch_none: 'No chores today.', ch_none2: 'Enjoy the break.', ch_today: 'chores today',
-      nav_music: 'Music', mu_speakers: 'Speakers', mu_kicker: 'Spotify', mu_lists: 'My playlists', mu_search: 'Search', mu_search_ph: 'Song, artist or playlist…', mu_speakers: 'Speaker', mu_nothing: 'Nothing is playing', mu_nothing2: 'Pick a playlist or search for a song.',
+      nav_music: 'Music', mu_kicker: 'Spotify', mu_lists: 'My playlists', mu_search: 'Search', mu_search_ph: 'Song, artist or playlist…', mu_speakers: 'Speaker', mu_nothing: 'Nothing is playing', mu_nothing2: 'Pick a playlist or search for a song.',
       mu_off: 'Spotify is not connected.', mu_off2: 'Connect it from the admin panel.', mu_nodev: 'No speaker is active.', mu_nodev2: 'Open Spotify on one of your speakers and it will show up here.',
       mu_empty: 'No results.', mu_err: 'Could not reach Spotify.', mu_track: 'Song', mu_album: 'Album', mu_playlist: 'Playlist',
       ch_overdue: 'Overdue', ch_once: 'One-off',
       al_alarm: 'Alarm', al_notice: 'Notice', al_snooze: 'Snooze {n} min', al_stop: 'Stop', al_close: 'Close',
+      chime_h_0: 'Midnight! Time to dream', chime_h_1: 'One in the morning… shhh', chime_h_2: 'The fireflies are on watch', chime_h_3: 'The owl guards the night', chime_h_4: 'Soft rain, perfect for sleeping', chime_h_5: 'The sun is on its way', chime_h_6: 'Good morning! Coffee to wake up', chime_h_7: 'The birds say good morning', chime_h_8: 'A new day peeks through the clouds', chime_h_9: 'The butterflies go for a walk', chime_h_10: 'Let the balloons rise!', chime_h_11: 'The flowers grow with you', chime_h_12: 'Noon! The sun is at its highest', chime_h_13: 'Bubbles for after lunch', chime_h_14: 'After the rain, a rainbow', chime_h_15: 'The leaves dance in the air', chime_h_16: 'Let\'s fly kites!', chime_h_17: 'The sun says goodbye', chime_h_18: 'The swallows close the day', chime_h_19: 'Make a wish on the comet', chime_h_20: 'Northern lights for dinner', chime_h_21: 'Fireworks!', chime_h_22: 'Snow to tuck in the night', chime_h_23: 'Stardust… off to dream',
       chime_say: function (v) {
         var h = v.h % 12 || 12;
         return v.m >= 30 ? "It's half past " + h : "It's " + h + " o'clock";
