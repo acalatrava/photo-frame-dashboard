@@ -24,7 +24,7 @@
       sleep_on_lights_off: 'Apagar la pantalla al detectar que se apaga la luz', lights_off_lux: 'Luz apagada por debajo de (lux)',
       lights_off_help: 'Si la luz de la habitación baja de golpe hasta casi la oscuridad, el marco entiende que han apagado la luz y apaga la pantalla.',
       sounds_h: 'Sonido', sounds_volume: 'Volumen del marco (%)', chime_enabled: 'Sonar a las horas en punto', chime_every: 'Cuándo', ev_hour: 'Cada hora en punto', ev_half: 'Cada media hora',
-      chime_sound: 'Qué suena', chime_strikes: 'Dar las campanadas de la hora (después del sonido)', chime_scene: 'Encender el marco y mostrar una animación distinta cada hora', chime_test: 'Probar campanadas y animación de las…', chime_test_btn: 'Probar', chime_quiet: 'No molestar (silencio en este tramo)', quiet_start: 'Desde', quiet_end: 'Hasta', test_alert: 'Probar sonido y voz', test_msg: 'Prueba del marco',
+      chime_sound: 'Qué suena', chime_strikes: 'Campanadas de la hora (se pueden usar sin el sonido anterior)', chime_scene: 'Animación de la hora: enciende el marco en reposo, una distinta cada hora (se puede usar sin sonido)', chime_hour_h: 'Campanadas y animación', chime_next: 'Simular la próxima hora', chime_test: 'o probar la de las…', chime_test_btn: 'Probar', chime_test_help: 'La simulación reproduce todo (sonido, campanadas y animación) en este marco aunque las opciones estén desactivadas.', chime_quiet: 'No molestar (silencio en este tramo)', quiet_start: 'Desde', quiet_end: 'Hasta', test_alert: 'Probar sonido y voz', test_msg: 'Prueba del marco',
       ch_kind_repeat: 'Se repite', ch_kind_once: 'Una sola vez', ch_new_once: 'Nueva tarea de una vez', ch_edit: 'Editar', ch_close: 'Cerrar', ch_untitled: 'Tarea sin título',
       ch_what: '¿Qué hay que hacer?', ch_who: '¿Quién la hace?', ch_who_help: 'Cada persona marcada tiene su propia casilla. Sin marcar a nadie es una tarea de toda la casa (una sola casilla).',
       ch_when: '¿Cuándo?', ch_every_day: 'Todos los días', ch_weekdays: 'Lunes a viernes', ch_weekend: 'Fin de semana', ch_due: 'Para el día',
@@ -151,7 +151,7 @@
       sleep_on_lights_off: 'Turn the screen off when the room light goes out', lights_off_lux: 'Light counts as off below (lux)',
       lights_off_help: 'If the room light drops suddenly to near darkness, the frame assumes the light was switched off and turns the screen off.',
       sounds_h: 'Sound', sounds_volume: 'Frame volume (%)', chime_enabled: 'Chime on the hour', chime_every: 'When', ev_hour: 'Every hour', ev_half: 'Every half hour',
-      chime_sound: 'What plays', chime_strikes: 'Strike the hour on the bell (after the sound)', chime_scene: 'Wake the frame and show a different animation each hour', chime_test: 'Test bells and animation for…', chime_test_btn: 'Test', chime_quiet: 'Do not disturb (silent in this window)', quiet_start: 'From', quiet_end: 'Until', test_alert: 'Test sound and voice', test_msg: 'Frame test',
+      chime_sound: 'What plays', chime_strikes: 'Bell strikes for the hour (can be used without the sound above)', chime_scene: 'Hourly animation: wakes a resting frame, a different one each hour (can be used without sound)', chime_hour_h: 'Strikes and animation', chime_next: 'Simulate the next hour', chime_test: 'or test the one for…', chime_test_btn: 'Test', chime_test_help: 'The simulation plays everything (sound, strikes and animation) on this frame even if the options are off.', chime_quiet: 'Do not disturb (silent in this window)', quiet_start: 'From', quiet_end: 'Until', test_alert: 'Test sound and voice', test_msg: 'Frame test',
       ch_kind_repeat: 'Repeats', ch_kind_once: 'One time only', ch_new_once: 'New one-off task', ch_edit: 'Edit', ch_close: 'Close', ch_untitled: 'Untitled chore',
       ch_what: 'What needs doing?', ch_who: 'Who does it?', ch_who_help: 'Every selected person gets their own checkbox. With nobody selected it is a household chore (one checkbox).',
       ch_when: 'When?', ch_every_day: 'Every day', ch_weekdays: 'Monday to Friday', ch_weekend: 'Weekend', ch_due: 'Due on',
@@ -676,6 +676,7 @@
       var views = ['home', 'calendar', 'photos', 'chores', 'house', 'cameras', 'shopping', 'menu', 'music', 'settings'].map(function (k) { return [k, t('scr_' + k)]; });
       var haEnts = h('input', { value: c.presence.ha_entities.join(', '), placeholder: 'binary_sensor.pasillo_movimiento, ...' });
       haEnts.addEventListener('input', function () { c.presence.ha_entities = haEnts.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean); });
+      function two2(n) { return (n < 10 ? '0' : '') + n; }
       var hourPick = h('select', null);
       for (var hh = 0; hh < 24; hh++) hourPick.appendChild(h('option', { value: String(hh), selected: hh === new Date().getHours() ? 'selected' : null }, (hh < 10 ? '0' : '') + hh + ':00'));
       var widgetsSel = h('div', { class: 'row tight' });
@@ -746,15 +747,19 @@
           check(c, 'sounds.chime.enabled', t('chime_enabled')),
           select(c, 'sounds.chime.every', t('chime_every'), [['hour', t('ev_hour')], ['half', t('ev_half')]]),
           select(c, 'sounds.chime.sound', t('chime_sound'), [['chime', t('snd_chime')], ['bell', t('snd_bell')], ['soft', t('snd_soft')], ['speak', t('snd_speak')]])),
+        h('h4', null, t('chime_hour_h')),
         h('div', { class: 'row' }, check(c, 'sounds.chime.strikes', t('chime_strikes')), check(c, 'sounds.chime.scene', t('chime_scene'))),
         h('div', { class: 'row' }, check(c, 'sounds.chime.quiet', t('chime_quiet')), input(c, 'sounds.chime.quiet_start', t('quiet_start'), { type: 'time' }),
           input(c, 'sounds.chime.quiet_end', t('quiet_end'), { type: 'time' })),
         h('div', { class: 'row tight' }, btn(t('test_alert'), function () {
           return api('POST', '/api/v1/admin/devices/' + id + '/trigger', { action: 'alert', message: t('test_msg'), speak: true, sound: 'bell', duration_s: 10 }).then(function () { flash(box, 'ok', t('al_tested')); });
         })),
-        h('div', { class: 'row tight' }, h('label', null, t('chime_test')), hourPick, btn(t('chime_test_btn'), function () {
+        h('div', { class: 'row tight' }, btn(t('chime_next') + ' (' + two2((new Date().getHours() + 1) % 24) + ':00)', function () {
+          return api('POST', '/api/v1/admin/devices/' + id + '/trigger', { action: 'chime', hour: (new Date().getHours() + 1) % 24 }).then(function () { flash(box, 'ok', t('al_tested')); });
+        }), h('label', null, t('chime_test')), hourPick, btn(t('chime_test_btn'), function () {
           return api('POST', '/api/v1/admin/devices/' + id + '/trigger', { action: 'chime', hour: +hourPick.value }).then(function () { flash(box, 'ok', t('al_tested')); });
         })),
+        h('p', { class: 'muted' }, t('chime_test_help')),
         h('h3', null, t('layout')),
         h('div', { class: 'row' }, select(c, 'layout.default_view', t('default_view'), views),
           select(c, 'layout.calendar_mode', t('calendar_mode'), [['day', t('cal_mode_day')], ['3day', t('cal_mode_3day')], ['week', t('cal_mode_week')], ['month', t('cal_mode_month')]]),

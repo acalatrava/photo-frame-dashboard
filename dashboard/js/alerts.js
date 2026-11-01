@@ -72,20 +72,23 @@
     return a > b ? (m >= a || m < b) : (m >= a && m < b);
   }
 
-  // The bells (or the spoken time), then one strike per hour on the 12-hour dial (a single one on the half hour),
-  // with a scene on the screen when it is the hour. c: { sound, strikes, scene }
+  // The three parts are independent: the chime sound (or the spoken time), the strikes of the bell (one per hour on the
+  // 12-hour dial, a single one on the half hour) and, on the hour, the scene on the screen. c: { enabled, sound,
+  // strikes, scene }
   function chime(hour, minute, c) {
-    var name = c.sound, handle = null, lead;
-    if (name === 'speak' && App.audio.speaks()) {
-      App.audio.speak(App.t('chime_say', { h: hour, m: minute }), 70);
-      lead = 4.5;
-    } else {
-      if (name === 'speak') name = 'chime';
-      handle = App.audio.play(name, 70);
-      lead = Math.max(1, handle.seconds - 0.8);
+    var name = c.sound, handle = null, lead = 0.3;
+    if (c.enabled) {
+      if (name === 'speak' && App.audio.speaks()) {
+        App.audio.speak(App.t('chime_say', { h: hour, m: minute }), 70);
+        lead = 4.5;
+      } else {
+        if (name === 'speak') name = 'chime';
+        handle = App.audio.play(name, 70);
+        lead = Math.max(1, handle.seconds - 0.8);
+      }
     }
-    var count = c.strikes === false ? 0 : (minute === 0 ? (hour % 12 || 12) : 1);
-    if (c.scene !== false && minute === 0) App.magic.start({ hour: hour, count: count, lead: lead, volume: 70, bell: handle });
+    var count = c.strikes ? (minute === 0 ? (hour % 12 || 12) : 1) : 0;
+    if (c.scene && minute === 0) App.magic.start({ hour: hour, count: count, lead: lead, volume: 70, bell: handle });
     else if (count) App.audio.strikes(count, { volume: 70, delay: lead });
   }
   A.chime = chime;
@@ -109,7 +112,7 @@
   App.on('second', function (n) {
     var stamp = ymd(n) + ' ' + two(n.getHours()) + ':' + two(n.getMinutes()), key;
     var c = sounds().chime;
-    if (c && c.enabled && !A.active && !App.magic.active && (n.getMinutes() === 0 || (c.every === 'half' && n.getMinutes() === 30))) {
+    if (c && (c.enabled || c.strikes || c.scene) && !A.active && !App.magic.active && (n.getMinutes() === 0 || (c.every === 'half' && n.getMinutes() === 30))) {
       key = 'c ' + stamp;
       if (!fired[key]) { fired[key] = 1; if (!quiet(n, c)) chime(n.getHours(), n.getMinutes(), c); }
     }
@@ -150,7 +153,8 @@
     else if (p.action === 'sleep') App.display.sleepNow();
     else if (p.action === 'show_view') showView(p);
     else if (p.action === 'chime') {
-      var now = App.now(), cc = Object.assign({}, sounds().chime, { scene: true });
+      // A test from the panel plays the whole show whatever is switched on, so it can be seen and heard beforehand.
+      var now = App.now(), cc = Object.assign({ sound: 'chime' }, sounds().chime, { enabled: true, strikes: true, scene: true });
       chime(p.hour == null ? now.getHours() : p.hour, 0, cc);
     }
     else if (p.action === 'alert') {

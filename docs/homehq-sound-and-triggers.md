@@ -10,7 +10,9 @@ the sound (chime, bell, soft, or say the time aloud). **No molestar** keeps the 
 window may cross midnight (22:00 to 08:00). The master volume of the frame is the same section (it sets Android's media
 volume). The chime never plays while an alarm or alert is on screen.
 
-Two options are on by default once the chime is enabled:
+The sound, the strikes and the animation are three independent switches (a frame can strike the hour without any sound,
+or show only the animation). A configuration saved before the two newer options existed starts them on when the chime
+was on; after that each one is yours to change:
 
 - **Dar las campanadas** — after the chime sound (or the spoken time), the bell strikes once per hour on the 12-hour
   dial (midnight and noon give twelve), spaced about 2.6 s apart; on the half hour it strikes once. The bell is
@@ -24,7 +26,8 @@ Two options are on by default once the chime is enabled:
   When it ends the frame goes back to rest unless someone touched it. If somebody is using the frame, only the sound is
   played. The scenes are drawn on a 640x400 canvas scaled up and only run during the show.
 
-*Probar campanadas y animación de las…* in the same section plays any hour on that frame; the trigger API does it too
+*Simular la próxima hora* in the same section plays the next hour on that frame right away (sound, strikes and
+animation, even if they are switched off), and the selector next to it plays any other hour; the trigger API does it too
 (below). The bell realism and the scene performance on the PF1007L itself have not been judged on the device.
 
 ## Alarms

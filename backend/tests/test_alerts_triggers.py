@@ -85,11 +85,18 @@ def test_chime_trigger_takes_an_hour_from_zero_to_twenty_three(paired, bare):
         assert bare.post("/api/v1/trigger", headers=h, json={"action": "chime", "hour": bad}).status_code == 422
 
 
-def test_chime_strikes_and_scene_are_on_by_default():
+def test_chime_strikes_and_scene_are_independent_of_the_sound():
     from app.schemas.config import DeviceConfig
-    ch = DeviceConfig().sounds.chime
-    assert ch.strikes is True and ch.scene is True
-    assert DeviceConfig.model_validate({"sounds": {"chime": {"enabled": True}}}).sounds.chime.strikes is True
+    off = DeviceConfig().sounds.chime
+    assert (off.enabled, off.strikes, off.scene) == (False, False, False)
+    # A saved configuration without the new options follows the chime, as it did before they existed.
+    on = DeviceConfig.model_validate({"sounds": {"chime": {"enabled": True}}}).sounds.chime
+    assert (on.strikes, on.scene) == (True, True)
+    # Each one can then be set on its own, with the sound off.
+    only = DeviceConfig.model_validate({"sounds": {"chime": {"enabled": False, "strikes": True, "scene": False}}}).sounds.chime
+    assert (only.enabled, only.strikes, only.scene) == (False, True, False)
+    mixed = DeviceConfig.model_validate({"sounds": {"chime": {"enabled": True, "scene": False}}}).sounds.chime
+    assert (mixed.strikes, mixed.scene) == (True, False)
 
 
 # ------------------------------------------------------------------ alarms

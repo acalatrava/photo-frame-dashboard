@@ -395,10 +395,22 @@ class ChimeConfig(Strict):
     enabled: bool = False
     every: Literal["hour", "half"] = "hour"
     sound: Literal["chime", "bell", "soft", "speak"] = "chime"
-    # After the sound, one bell strike per hour (a single one on the half hour).
-    strikes: bool = True
-    # On the hour the frame wakes up and shows an animation that is different for each of the 24 hours.
-    scene: bool = True
+    # Independent of the sound: one bell strike per hour on the dial (a single one on the half hour)...
+    strikes: bool = False
+    # ...and, on the hour, the frame wakes up and shows an animation that is different for each of the 24 hours.
+    scene: bool = False
+
+    @model_validator(mode="before")
+    @classmethod
+    def _follow_enabled(cls, v):
+        # A configuration saved before these two options existed keeps behaving as the user left it: with the chime on,
+        # the strikes and the animation start on too; they can then be switched off one by one.
+        if isinstance(v, dict):
+            v = dict(v)
+            for key in ("strikes", "scene"):
+                if key not in v:
+                    v[key] = bool(v.get("enabled"))
+        return v
     quiet: bool = True
     quiet_start: str = "22:00"
     quiet_end: str = "08:00"
