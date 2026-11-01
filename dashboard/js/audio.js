@@ -75,13 +75,13 @@
   // ------------------------------------------------------------ bell strikes
   // Risset's classic bell: eleven inharmonic partials, the upper ones loud but short-lived and a couple of pairs a hertz
   // or two apart so the tone slowly beats. Each row is [frequency ratio, offset in Hz, amplitude, duration factor].
-  // A clapper tick opens every strike and a small stone-room reverb closes it. The strikes are scheduled a little ahead
+  // A clapper tick opens every strike and a small room closes it. The strikes are scheduled a little ahead
   // on the audio clock so a busy page cannot make them stutter.
   var PARTIALS = [[0.56, 0, 1, 1], [0.56, 1, 0.67, 0.9], [0.92, 0, 1, 0.65], [0.92, 1.7, 1.8, 0.55], [1.19, 0, 2.67, 0.325], [1.7, 0, 1.67, 0.35],
     [2, 0, 1.46, 0.25], [2.74, 0, 1.33, 0.2], [3, 0, 1.33, 0.15], [3.76, 0, 1, 0.1], [4.07, 0, 1.33, 0.075]];
   var PRIME = 349;
   var STRIKE_GAP = 2.6, STRIKE_TAIL = 8;
-  var noise = null, room = null;
+  var noise = null;
 
   function noiseBuffer(c) {
     if (!noise || noise.sampleRate !== c.sampleRate) {
@@ -91,26 +91,25 @@
     }
     return noise;
   }
-  function roomImpulse(c) {
-    if (!room || room.sampleRate !== c.sampleRate) {
-      var len = Math.floor(c.sampleRate * 2.8);
-      room = c.createBuffer(2, len, c.sampleRate);
-      for (var ch = 0; ch < 2; ch++) {
-        var d = room.getChannelData(ch), lp = 0;
-        for (var i = 0; i < len; i++) {
-          lp += (Math.random() * 2 - 1 - lp) * 0.35;
-          d[i] = lp * Math.pow(1 - i / len, 2.6);
-        }
-      }
-    }
-    return room;
+  // A light stone room: three short delays that feed back on themselves. Far cheaper than a convolution reverb, which
+  // is what a small tablet struggles with when the screen is busy as well.
+  function roomSend(c, wet) {
+    var input = c.createGain(), tone = c.createBiquadFilter();
+    tone.type = 'lowpass'; tone.frequency.value = 3200;
+    input.connect(tone);
+    [0.037, 0.053, 0.071].forEach(function (d) {
+      var line = c.createDelay(0.2), back = c.createGain();
+      line.delayTime.value = d; back.gain.value = 0.58;
+      tone.connect(line); line.connect(back); back.connect(line); line.connect(wet);
+    });
+    return input;
   }
 
   function strike(c, out, t, vel, long) {
     var bus = c.createGain();
     bus.gain.value = vel;
     bus.connect(out);
-    var life = long ? 16 : 12;
+    var life = long ? 12 : 8;
     PARTIALS.forEach(function (p) {
       var o = c.createOscillator(), g = c.createGain(), end = t + life * p[3];
       o.type = 'sine';
@@ -136,12 +135,10 @@
     var c = context();
     var total = (opts.delay || 0) + Math.max(0, count - 1) * STRIKE_GAP + STRIKE_TAIL;
     if (!c || count < 1) return { stop: function () {}, seconds: 0 };
-    var out = c.createGain(), dry = c.createGain(), wet = c.createGain(), verb = c.createConvolver(), tone = c.createBiquadFilter();
+    var out = c.createGain(), dry = c.createGain(), wet = c.createGain(), send = roomSend(c, wet);
     out.gain.value = Math.max(0.02, Math.min(1, (opts.volume == null ? 70 : opts.volume) / 100));
-    dry.gain.value = 0.9; wet.gain.value = 0.28;
-    verb.buffer = roomImpulse(c);
-    tone.type = 'lowpass'; tone.frequency.value = 4200;
-    out.connect(dry); out.connect(tone); tone.connect(verb); verb.connect(wet);
+    dry.gain.value = 0.9; wet.gain.value = 0.22;
+    out.connect(dry); out.connect(send);
     dry.connect(c.destination); wet.connect(c.destination);
 
     var start = c.currentTime + 0.1 + (opts.delay || 0), next = 0, timers = [], done = false;

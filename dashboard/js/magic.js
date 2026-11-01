@@ -751,6 +751,7 @@
     var el = layer();
     el.classList.remove('is-open');
     setTimeout(function () { if (!M.active) el.innerHTML = ''; }, quick ? 50 : 900);
+    if (App.mode === 'ambient' && App.display.screen === 'on') App.emit('screen', 'on');
     if (natural && a.wasResting && !a.touched && (App.display.lastTouch || 0) < a.started) App.display.sleepNow();
   }
   M.stop = function () { stop(true); };
@@ -759,6 +760,7 @@
   M.start = function (o) {
     stop(true);
     var wasResting = App.display.screen !== 'on' || App.mode !== 'day';
+    var a = M.active = { started: Date.now(), wasResting: wasResting, touched: false, bell: o.bell, raf: 0 };
     App.display.wake('alert');
     App.resetIdle();
     var count = o.count || 0, hour = o.hour;
@@ -771,10 +773,10 @@
       '<button class="mg-close" aria-label="' + App.esc(App.t('al_close')) + '">' + App.icon('x', 34) + '</button>';
     el.classList.add('is-open');
     var cv = el.querySelector('.mg-cv'), c = cv.getContext('2d');
-    var a = M.active = { started: Date.now(), wasResting: wasResting, touched: false, total: total, bell: o.bell, raf: 0 };
+    a.total = total;
     var scene;
     try { scene = SCENES[hour](); } catch (e) { scene = SCENES[1](); }
-    var parts = [], pulse = 0, last = performance.now(), t = 0, litDots = el.querySelectorAll('.mg-bells i'), timeEl = el.querySelector('.mg-time');
+    var parts = [], pulse = 0, last = performance.now(), t = 0, gap = 0.031, cost = 0, litDots = el.querySelectorAll('.mg-bells i'), timeEl = el.querySelector('.mg-time');
 
     function burst(x, y, n, color) {
       for (var k = 0; k < n; k++) {
@@ -791,9 +793,13 @@
     function frame(now) {
       a.raf = requestAnimationFrame(frame);
       var dt = (now - last) / 1000;
-      if (dt < 0.031) return;
+      if (dt < gap) return;
       dt = Math.min(dt, 0.1); last = now; t += dt;
+      var began = performance.now();
       scene(c, t, dt);
+      // A slow tablet gets fewer frames rather than a starved sound: the gap follows how long a frame really takes.
+      cost = cost * 0.8 + (performance.now() - began) * 0.2;
+      gap = cost > 24 ? 0.2 : cost > 14 ? 0.1 : cost > 8 ? 0.055 : 0.031;
       pulse = Math.max(0, pulse - dt * 1.6);
       if (pulse > 0) { c.fillStyle = 'rgba(255,248,220,' + pulse * 0.22 + ')'; c.fillRect(0, 0, W, H); }
       parts = parts.filter(function (p) { return p.life > 0; });

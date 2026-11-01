@@ -57,9 +57,12 @@
     $('#night').addEventListener('click', function () { App.setMode('nightdash'); });
   });
 
+  // While the hourly scene covers the screen the photos underneath would only compete with it for the processor.
+  function showing() { return !!(App.magic && App.magic.active); }
+
   App.on('mode', function (m) {
     clearInterval(shiftTimer);
-    if (m === 'ambient') { amb.show.start(); paint(); shiftTimer = setInterval(pixelShift, 60000); }
+    if (m === 'ambient') { if (!showing()) amb.show.start(); paint(); shiftTimer = setInterval(pixelShift, 60000); }
     else amb.show.stop();
     if (m === 'night') { paint(); shiftTimer = setInterval(pixelShift, 60000); }
     App.resetIdle();
@@ -69,7 +72,7 @@
   App.on('screen', function (s) {
     if (!amb.show) return;
     if (s !== 'on') amb.show.stop();
-    else if (App.mode === 'ambient') amb.show.start();
+    else if (App.mode === 'ambient' && !showing()) amb.show.start();
   });
   // Colours chosen in the admin panel for the clock over the photos and for the night clock.
   var HEX = /^#[0-9a-f]{6}$/i;
