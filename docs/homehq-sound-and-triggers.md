@@ -58,9 +58,11 @@ leaked Home Assistant key cannot read or change your configuration. A `read` key
 {"action": "wake"}
 {"action": "sleep"}
 {"action": "chime", "hour": 17}
+{"action": "chore"}
 ```
 
 `chime` plays the bells and the scene of `hour` (0 to 23, the current hour when omitted) with the frame's chime settings.
+`chore` shows a sample of the alert for chores that are due (see [chores](homehq-chores-cameras.md)); the alert sound `task` is also available to `alert` and to alarms.
 `device` is a frame id or name; leave it out for all frames. `show_view` wakes the screen, opens the view (and the
 camera, when given) and keeps it there for `duration_s` seconds (0 keeps it until someone touches the frame), then goes
 back to Today unless someone started using the frame. The reply says which frames received it and which are offline

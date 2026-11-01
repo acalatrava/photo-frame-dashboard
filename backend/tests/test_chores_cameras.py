@@ -213,3 +213,52 @@ def test_nav_order_is_validated_normalised_and_sent_to_frames(paired):
     assert boot["nav_order"] == ["shopping", "house", "calendar", "photos", "chores", "cameras", "menu", "music"]
     cfg["general"]["nav_order"] = ["settings"]
     assert c.put("/api/v1/admin/config", json=cfg).status_code == 422
+
+
+def test_chore_history_shows_what_was_ticked_and_what_was_missed(paired):
+    from datetime import date, timedelta
+    c, dev, token = paired
+    h = auth(token)
+    today = date.today()
+    iso = lambda back: (today - timedelta(days=back)).isoformat()  # noqa: E731
+    set_config(c, people=PEOPLE, chores=[
+        {"id": "cama", "title": "Hacer la cama", "person_ids": ["leo"], "since": iso(30), "time": "08:00"},
+        {"id": "basura", "title": "Basura", "person_ids": ["ana"], "since": iso(30)},
+        {"id": "pago", "title": "Pagar la luz", "week_mode": "once", "start_date": iso(2), "since": iso(30)},
+        {"id": "nueva", "title": "Recién creada", "person_ids": []},
+    ])
+    cfg = c.get("/api/v1/admin/config").json()["config"]
+    assert next(x for x in cfg["chores"] if x["id"] == "nueva")["since"] == today.isoformat()
+
+    c.post("/api/v1/device/chores/done", headers=h, json={"ops": [
+        {"chore_id": "cama", "person_id": "leo", "done": True, "day": iso(1)}]})
+    hist = c.get("/api/v1/device/chores/history?days=7", headers=h).json()
+    assert [d["day"] for d in hist["days"]] == [iso(i) for i in range(1, 8)]
+    yesterday = hist["days"][0]
+    got = {(i["id"], i["done"]) for i in yesterday["items"]}
+    assert got == {("cama", True), ("basura", False)}
+    assert (yesterday["done"], yesterday["total"]) == (1, 2)
+    assert not any(i["id"] == "nueva" for d in hist["days"] for i in d["items"])
+
+    due_day = next(d for d in hist["days"] if d["day"] == iso(2))
+    pago = next(i for i in due_day["items"] if i["id"] == "pago")
+    assert pago["done"] is False
+    assert not any(i["id"] == "pago" for d in hist["days"] if d["day"] != iso(2) for i in d["items"])
+
+    c.post("/api/v1/device/chores/done", headers=h, json={"ops": [{"chore_id": "pago", "person_id": "", "done": True}]})
+    again = c.get("/api/v1/admin/chores/history?days=7").json()
+    pago = next(i for d in again["days"] if d["day"] == iso(2) for i in d["items"] if i["id"] == "pago")
+    assert pago["done"] is True and pago["done_on"] == today.isoformat()
+    assert c.get("/api/v1/device/chores/history?days=99", headers=h).status_code == 422
+
+
+def test_chore_alert_defaults_and_task_sound(paired):
+    from app.schemas.config import DeviceConfig
+    c, dev, token = paired
+    alert = DeviceConfig().sounds.chore_alert
+    assert alert.enabled and alert.sound == "task" and alert.snooze_min == 10 and alert.duration_s == 90
+    off = DeviceConfig.model_validate({"sounds": {"chore_alert": {"enabled": False, "snooze_min": 0}}}).sounds.chore_alert
+    assert not off.enabled and off.snooze_min == 0
+    r = c.post("/api/v1/admin/devices/%s/trigger" % dev, json={"action": "alert", "message": "x", "sound": "task"})
+    assert r.status_code == 200, r.text
+    assert c.post("/api/v1/admin/devices/%s/trigger" % dev, json={"action": "chore"}).status_code == 200

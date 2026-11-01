@@ -22,6 +22,7 @@
   function target() {
     var d = dsp();
     if (S.screen !== 'on') return 1;
+    if (S.boosted) return Math.max(d.brightness_max, 60);
     if (d.brightness_mode === 'always_on' || d.brightness_mode === 'manual') return App.isNight() && d.night_mode ? d.night_brightness : d.brightness_max;
     if (App.isNight() && d.night_mode) return d.night_brightness;
     var lux = S.lux == null ? 120 : S.lux;
@@ -29,6 +30,12 @@
     return Math.round(d.brightness_min + (d.brightness_max - d.brightness_min) * k);
   }
   var lastSent = null;
+  // An alert that has to be seen shows at full brightness, whatever the hour or the light in the room.
+  S.boost = function (on) {
+    if (S.boosted === !!on) return;
+    S.boosted = !!on;
+    lastSent = null; applyBrightness();
+  };
   function applyBrightness() {
     var b = target();
     if (b === lastSent) return;

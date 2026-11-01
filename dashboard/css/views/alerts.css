@@ -12,3 +12,12 @@
 .al-btn--solid { background: var(--ink); color: var(--paper); }
 @keyframes al-ring { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .al-bell { animation: none; } }
+
+/* Chores that are due take the whole screen. */
+.alert.is-full { background: var(--paper); }
+.alert.is-full .al-card { width: 100%; max-width: none; height: 100%; border-radius: 0; box-shadow: none; padding: 40px 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(165deg, #FFF1CF, var(--paper) 60%); }
+.alert.is-full .al-kicker { font-size: 30px; }
+.alert.is-full .al-title { font-size: 150px; margin-top: 30px; max-width: 100%; }
+.alert.is-full .al-msg { font-size: 52px; margin-top: 26px; }
+.alert.is-full .al-actions { margin-top: 70px; gap: 30px; }
+.alert.is-full .al-btn { min-width: 300px; height: 118px; font-size: 38px; }

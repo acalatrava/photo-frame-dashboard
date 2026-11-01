@@ -17,6 +17,7 @@
 
   var BELL = [[1, 1], [2.4, 0.55], [4.1, 0.28], [6.2, 0.12]];
   var SOFT = [[1, 1], [2, 0.25]];
+  var DING = [[1, 1], [2.4, 0.4], [3.1, 0.12]];
 
   // A voice is [frequency, start (s), length (s), gain, partials, wave].
   var SOUNDS = {
@@ -32,13 +33,20 @@
     beep: function () {
       return [[1000, 0, 0.16, 0.5, [[1, 1]], 'square'], [1000, 0.28, 0.16, 0.5, [[1, 1]], 'square'], [1000, 0.56, 0.16, 0.5, [[1, 1]], 'square']];
     },
+    // The tune of a chore that is due: a quick climb, a bright ding, then a short answer.
+    task: function () {
+      var up = [[659, 0], [880, 0.16], [1175, 0.32]], v = up.map(function (n) { return [n[0], n[1], 0.24, 0.45, SOFT, 'triangle']; });
+      v.push([1568, 0.5, 1.5, 0.5, DING]);
+      v.push([1175, 1.45, 0.22, 0.4, SOFT, 'triangle'], [1568, 1.62, 1.6, 0.5, DING]);
+      return v;
+    },
     melody: function () {
       var n = [523, 659, 784, 1047, 784, 1047], v = [];
       n.forEach(function (f, i) { v.push([f, i * 0.28, i === n.length - 1 ? 1.6 : 0.5, 0.45, SOFT, 'triangle']); });
       return v;
     }
   };
-  var LENGTH = { chime: 5, bell: 4.7, soft: 2.2, beep: 0.8, melody: 3.2 };
+  var LENGTH = { chime: 5, bell: 4.7, soft: 2.2, beep: 0.8, melody: 3.2, task: 3.3 };
 
   function voice(c, out, v, t0) {
     var f = v[0], start = t0 + v[1], len = v[2], gain = v[3], parts = v[4], wave = v[5] || 'sine';

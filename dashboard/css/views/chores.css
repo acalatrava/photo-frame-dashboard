@@ -27,3 +27,18 @@
 .ch-empty i { font-size: 30px; }
 .ch-total .ring-bg { stroke: var(--line); }
 .ch-total .ring-fg { stroke: var(--ok); }
+
+.ch-days { display: flex; gap: 8px; flex: 1; justify-content: center; min-width: 0; padding: 0 14px; }
+.ch-day { flex: 1 1 0; max-width: 128px; min-width: 0; height: 84px; border-radius: 16px; background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px solid transparent; }
+.ch-day span { font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
+.ch-day b { font-size: 22px; color: var(--mute); }
+.ch-day.is-all b { color: var(--ok); }
+.ch-day.is-part b { color: #B7791F; }
+.ch-day.is-none b { color: #B3261E; }
+.ch-day.is-on { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.ch-day.is-on b { color: var(--paper); }
+.ch-item.is-past { cursor: default; }
+.ch-item.is-past:active { transform: none; }
+.ch-item.is-miss { background: rgba(179, 38, 30, .1); }
+.ch-item.is-miss .ch-ic { background: rgba(179, 38, 30, .16); color: #B3261E; }
+.ch-item.is-miss .ch-tx b { opacity: .85; }

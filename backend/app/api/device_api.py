@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
@@ -186,6 +186,13 @@ async def shopping_ops(body: ShopOpsBody, device: Device = Depends(device_requir
 def chores_today(device: Device = Depends(device_required), db: Session = Depends(get_db)):
     g, _ = config_service.get_global(db)
     return chores.snapshot(db, g)
+
+
+@router.get("/chores/history")
+def chores_history(days: int = Query(7, ge=1, le=30), device: Device = Depends(device_required),
+                   db: Session = Depends(get_db)):
+    g, _ = config_service.get_global(db)
+    return chores.history(db, g, days)
 
 
 @router.post("/chores/done")

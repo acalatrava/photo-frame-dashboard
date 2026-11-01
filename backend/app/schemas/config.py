@@ -197,6 +197,9 @@ class Chore(Strict):
     start_date: str = ""
     time: str = ""
     enabled: bool = True
+    # First day the chore existed (AAAA-MM-DD). The history does not count days before it as missed. The server
+    # fills it in when a chore is created; chores saved earlier have none and are counted for the whole history.
+    since: str = ""
 
     @field_validator("id")
     @classmethod
@@ -212,7 +215,7 @@ class Chore(Strict):
             raise ValueError("icono desconocido")
         return v
 
-    @field_validator("start_date")
+    @field_validator("start_date", "since")
     @classmethod
     def _start(cls, v: str) -> str:
         if v:
@@ -387,7 +390,7 @@ class PhotosConfig(Strict):
         return [w for w in PHOTO_WIDGETS if w in v]
 
 
-SOUNDS = ["chime", "bell", "soft", "beep", "melody", "none"]
+SOUNDS = ["chime", "bell", "soft", "beep", "melody", "task", "none"]
 
 
 class ChimeConfig(Strict):
@@ -423,10 +426,23 @@ class ChimeConfig(Strict):
         return v
 
 
+class ChoreAlertConfig(Strict):
+    """A chore that has a time takes over the screen at that time, unless somebody has already ticked it."""
+    enabled: bool = True
+    sound: Literal["task", "chime", "bell", "soft", "beep", "melody", "none"] = "task"
+    volume: int = Field(85, ge=1, le=100)
+    # The alert closes by itself after this long if nobody touches the frame.
+    duration_s: int = Field(90, ge=10, le=900)
+    # Minutes before it comes back when it is postponed; 0 hides the button.
+    snooze_min: int = Field(10, ge=0, le=60)
+    speak: bool = False
+
+
 class SoundsConfig(Strict):
     # Master volume of the frame (Android media volume, 0 to 100).
     volume: int = Field(70, ge=0, le=100)
     chime: ChimeConfig = ChimeConfig()
+    chore_alert: ChoreAlertConfig = ChoreAlertConfig()
 
 
 class HomeLayoutConfig(Strict):
@@ -522,7 +538,7 @@ class Alarm(Strict):
     # A one-off alarm for a single day (AAAA-MM-DD).
     date: str = ""
     enabled: bool = True
-    sound: Literal["chime", "bell", "soft", "beep", "melody", "none"] = "melody"
+    sound: Literal["chime", "bell", "soft", "beep", "melody", "task", "none"] = "melody"
     message: str = Field("", max_length=200)
     speak: bool = False
     volume: int = Field(80, ge=1, le=100)

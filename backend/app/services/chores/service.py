@@ -113,6 +113,49 @@ def purge_old(db: Session, g: GlobalConfig) -> int:
     return n
 
 
+def history(db: Session, g: GlobalConfig, days: int = 7) -> dict:
+    """What was due on each of the previous `days` local days and whether it was ticked, newest day first.
+
+    A repeating chore counts on the days it applied to and that are not before the day it was created. A one-off chore
+    counts on its due day; if it was ticked on a later day, `done_on` says when.
+    """
+    today = datetime.strptime(local_day(g), "%Y-%m-%d")
+    wanted = [(today - timedelta(days=i)).date().isoformat() for i in range(1, days + 1)]
+    valid = {p.id for p in g.people}
+    rows = db.query(ChoreLog).filter(ChoreLog.day >= wanted[-1]).all()
+    ticked = {(r.chore_id, r.person_id, r.day) for r in rows}
+    once_ids = [c.id for c in g.chores if c.week_mode == "once"]
+    finished: dict[tuple[str, str], str] = {}
+    if once_ids:
+        for r in db.query(ChoreLog).filter(ChoreLog.chore_id.in_(once_ids)):
+            key = (r.chore_id, r.person_id)
+            finished[key] = min(finished.get(key, r.day), r.day)
+    out = []
+    for day in wanted:
+        items = []
+        for c in g.chores:
+            if not c.enabled or (c.since and day < c.since):
+                continue
+            once = c.week_mode == "once"
+            if once and c.start_date != day:
+                continue
+            if not once and not is_due(c, day):
+                continue
+            for pid in slots(c, valid):
+                if once:
+                    done_on = finished.get((c.id, pid))
+                    done = done_on is not None
+                else:
+                    done_on = day if (c.id, pid, day) in ticked else None
+                    done = done_on is not None
+                items.append({"id": c.id, "title": c.title, "icon": c.icon, "person_id": pid or None,
+                              "time": c.time or None, "done": done, "once": once,
+                              "done_on": done_on if done and done_on != day else None})
+        items.sort(key=lambda i: (i["time"] or "99:99", i["title"].lower()))
+        out.append({"day": day, "items": items, "done": sum(1 for i in items if i["done"]), "total": len(items)})
+    return {"today": today.date().isoformat(), "days": out}
+
+
 def week_stats(db: Session, g: GlobalConfig) -> dict:
     """Per person: checks done / due over the last 7 local days (today included)."""
     today = datetime.strptime(local_day(g), "%Y-%m-%d")

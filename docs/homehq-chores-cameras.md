@@ -20,6 +20,34 @@ Admin panel > *Tareas*. A chore has a title, an icon, an optional time, the peop
   taps and replays them (today or yesterday only) when it reconnects. History older than 120 days is deleted.
 - People do not need a Home Assistant account.
 
+### Alert when a chore is due
+
+A chore that has a **time** takes over the whole screen when that time comes, with a sound of its own (*Tarea*, a short
+rising tune and a bright ding that repeats until it is dealt with). If the screen is resting, the frame lights up first and
+shows the alert at full brightness, even at night. The alert offers **Hecho** (ticks it for everyone it names), **Posponer**
+(it comes back after 10 minutes, if it is still not done) and **Cerrar**.
+
+- Chores with the same time are shown together: one chore for several people is one alert that names them all.
+- Nothing appears for a chore that is already ticked, and an overdue one-off chore does not keep ringing every day.
+- A frame that was busy (an alarm, the hourly show) or has just restarted still reminds within the next 5 minutes.
+- Per frame, under *Marcos > Sonido*: switch it on or off, the sound (including *Tarea*), the volume, how long it stays
+  (default 90 s), the snooze minutes (0 hides the button) and whether the chore is read aloud. There is a *Probar aviso de
+  tarea* button, and the trigger API accepts `{"action": "chore"}` for the same test.
+
+### History
+
+On the frame, the *Tareas* tab has a row of days: today and the previous 7. Each past day shows how many chores were done
+(green when all, amber when some, red when none). Tap a day to see, per person, what was done and what was missed (a one-off
+chore that was ticked later says on which day). The history is read only; to correct yesterday, tick it from the panel's
+data or from the frame before midnight. In the panel, *Tareas > Últimos días* shows the same week.
+
+- A chore is only counted from the day it was created (`since`, filled in by the server), so a new chore does not appear as
+  missed on days when it did not exist. Chores saved before this existed count for the whole history.
+- The history is calculated from the chores as they are now: a chore that has been changed or deleted is shown as its current
+  rules say. Ticks are kept 120 days. REST: `GET /api/v1/device/chores/history?days=7` (up to 30) and
+  `GET /api/v1/admin/chores/history`.
+- Status: tested with automated tests and in a desktop browser; not tried on the PF1007L itself.
+
 ## Cameras (*Cámaras*)
 
 Admin panel > *Cámaras*. Sources:

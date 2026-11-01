@@ -506,6 +506,14 @@
     });
   }
   B.flushChores = flushChores;
+
+  // The last days of chores for the history view. Offline, the copy kept from the last time is used.
+  B.choreHistory = function (days) {
+    return B.request('GET', '/api/v1/device/chores/history?days=' + (days || 7)).then(function (r) {
+      sset('hq.cache.chorehist', JSON.stringify(r));
+      return r;
+    }, function () { return jget('hq.cache.chorehist', null); });
+  };
   App.on('conn', function (v) { if (v) flushChores(); });
 
   // the cached/replayed queue count is needed before the first sync

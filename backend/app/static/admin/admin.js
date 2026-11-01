@@ -25,6 +25,8 @@
       lights_off_help: 'Si la luz de la habitación baja de golpe hasta casi la oscuridad, el marco entiende que han apagado la luz y apaga la pantalla.',
       sounds_h: 'Sonido', sounds_volume: 'Volumen del marco (%)', chime_enabled: 'Sonar a las horas en punto', chime_every: 'Cuándo', ev_hour: 'Cada hora en punto', ev_half: 'Cada media hora',
       chime_sound: 'Qué suena', chime_strikes: 'Campanadas de la hora (se pueden usar sin el sonido anterior)', chime_scene: 'Animación de la hora: enciende el marco en reposo, una distinta cada hora (se puede usar sin sonido)', chime_hour_h: 'Campanadas y animación', chime_next: 'Simular la próxima hora', chime_test: 'o probar la de las…', chime_test_btn: 'Probar', chime_test_help: 'La simulación reproduce todo (sonido, campanadas y animación) en este marco aunque las opciones estén desactivadas.', chime_quiet: 'No molestar (silencio en este tramo)', quiet_start: 'Desde', quiet_end: 'Hasta', test_alert: 'Probar sonido y voz', test_msg: 'Prueba del marco',
+      chore_alert_h: 'Aviso de tareas con hora', chore_alert_on: 'Avisar a pantalla completa cuando llega la hora de una tarea', chore_alert_secs: 'Se cierra solo a los (s)', chore_alert_snooze: 'Posponer (min, 0 = sin botón)', chore_alert_speak: 'Leer la tarea en voz alta', chore_alert_test: 'Probar aviso de tarea', snd_task: 'Tarea (sonido especial)',
+      ch_hist_h: 'Últimos días', ch_hist_help: 'Qué tocaba cada día y si se hizo. Se guarda el historial de los últimos meses; el marco enseña la última semana.', ch_hist_none: 'Ese día no había tareas.', ch_hist_done_on: 'hecha el',
       ch_kind_repeat: 'Se repite', ch_kind_once: 'Una sola vez', ch_new_once: 'Nueva tarea de una vez', ch_edit: 'Editar', ch_close: 'Cerrar', ch_untitled: 'Tarea sin título',
       ch_what: '¿Qué hay que hacer?', ch_who: '¿Quién la hace?', ch_who_help: 'Cada persona marcada tiene su propia casilla. Sin marcar a nadie es una tarea de toda la casa (una sola casilla).',
       ch_when: '¿Cuándo?', ch_every_day: 'Todos los días', ch_weekdays: 'Lunes a viernes', ch_weekend: 'Fin de semana', ch_due: 'Para el día',
@@ -152,6 +154,8 @@
       lights_off_help: 'If the room light drops suddenly to near darkness, the frame assumes the light was switched off and turns the screen off.',
       sounds_h: 'Sound', sounds_volume: 'Frame volume (%)', chime_enabled: 'Chime on the hour', chime_every: 'When', ev_hour: 'Every hour', ev_half: 'Every half hour',
       chime_sound: 'What plays', chime_strikes: 'Bell strikes for the hour (can be used without the sound above)', chime_scene: 'Hourly animation: wakes a resting frame, a different one each hour (can be used without sound)', chime_hour_h: 'Strikes and animation', chime_next: 'Simulate the next hour', chime_test: 'or test the one for…', chime_test_btn: 'Test', chime_test_help: 'The simulation plays everything (sound, strikes and animation) on this frame even if the options are off.', chime_quiet: 'Do not disturb (silent in this window)', quiet_start: 'From', quiet_end: 'Until', test_alert: 'Test sound and voice', test_msg: 'Frame test',
+      chore_alert_h: 'Alert for chores with a time', chore_alert_on: 'Take over the screen when the time of a chore comes', chore_alert_secs: 'Closes by itself after (s)', chore_alert_snooze: 'Snooze (min, 0 = no button)', chore_alert_speak: 'Read the chore aloud', chore_alert_test: 'Test chore alert', snd_task: 'Chore (special sound)',
+      ch_hist_h: 'Last days', ch_hist_help: 'What was due each day and whether it was done. The history is kept for months; the frame shows the last week.', ch_hist_none: 'There were no chores that day.', ch_hist_done_on: 'done on',
       ch_kind_repeat: 'Repeats', ch_kind_once: 'One time only', ch_new_once: 'New one-off task', ch_edit: 'Edit', ch_close: 'Close', ch_untitled: 'Untitled chore',
       ch_what: 'What needs doing?', ch_who: 'Who does it?', ch_who_help: 'Every selected person gets their own checkbox. With nobody selected it is a household chore (one checkbox).',
       ch_when: 'When?', ch_every_day: 'Every day', ch_weekdays: 'Monday to Friday', ch_weekend: 'Weekend', ch_due: 'Due on',
@@ -747,6 +751,15 @@
           check(c, 'sounds.chime.enabled', t('chime_enabled')),
           select(c, 'sounds.chime.every', t('chime_every'), [['hour', t('ev_hour')], ['half', t('ev_half')]]),
           select(c, 'sounds.chime.sound', t('chime_sound'), [['chime', t('snd_chime')], ['bell', t('snd_bell')], ['soft', t('snd_soft')], ['speak', t('snd_speak')]])),
+        h('h4', null, t('chore_alert_h')),
+        h('div', { class: 'row' }, check(c, 'sounds.chore_alert.enabled', t('chore_alert_on')),
+          select(c, 'sounds.chore_alert.sound', t('chime_sound'), [['task', t('snd_task')], ['chime', t('snd_chime')], ['bell', t('snd_bell')], ['soft', t('snd_soft')], ['beep', t('snd_beep')], ['melody', t('snd_melody')], ['none', t('al_sound_none')]]),
+          input(c, 'sounds.chore_alert.volume', t('al_volume'), { type: 'number', min: 1, max: 100 })),
+        h('div', { class: 'row' }, input(c, 'sounds.chore_alert.duration_s', t('chore_alert_secs'), { type: 'number', min: 10, max: 900 }),
+          input(c, 'sounds.chore_alert.snooze_min', t('chore_alert_snooze'), { type: 'number', min: 0, max: 60 }), check(c, 'sounds.chore_alert.speak', t('chore_alert_speak'))),
+        h('div', { class: 'row tight' }, btn(t('chore_alert_test'), function () {
+          return api('POST', '/api/v1/admin/devices/' + id + '/trigger', { action: 'chore' }).then(function () { flash(box, 'ok', t('al_tested')); });
+        })),
         h('h4', null, t('chime_hour_h')),
         h('div', { class: 'row' }, check(c, 'sounds.chime.strikes', t('chime_strikes')), check(c, 'sounds.chime.scene', t('chime_scene'))),
         h('div', { class: 'row' }, check(c, 'sounds.chime.quiet', t('chime_quiet')), input(c, 'sounds.chime.quiet_start', t('quiet_start'), { type: 'time' }),
@@ -1115,6 +1128,21 @@
       }
       draw();
       box.appendChild(list);
+      var hist = h('div', { class: 'chhist' });
+      function drawHistory(res) {
+        clear(hist);
+        res.days.forEach(function (d) {
+          var allDone = d.total && d.done === d.total;
+          hist.appendChild(h('div', { class: 'card chday' },
+            h('div', { class: 'chday-h' }, h('b', null, dayLabel(d.day)), h('span', { class: 'pill ' + (!d.total ? '' : allDone ? 'ok' : d.done ? 'warn' : 'bad') }, d.total ? d.done + '/' + d.total : '—')),
+            d.total ? h('ul', { class: 'chday-l' }, d.items.map(function (i) {
+              var person = cfg.people.filter(function (p) { return p.id === i.person_id; })[0];
+              return h('li', { class: i.done ? 'ok' : 'bad' },
+                h('span', { class: 'chday-m' }, i.done ? '✓' : '✗'), ' ' + i.title,
+                h('span', { class: 'muted' }, (person ? ' · ' + person.name : '') + (i.time ? ' · ' + i.time : '') + (i.done_on ? ' · ' + t('ch_hist_done_on') + ' ' + dayLabel(i.done_on) : '')));
+            })) : h('p', { class: 'muted' }, t('ch_hist_none'))));
+        });
+      }
       box.appendChild(h('div', { class: 'row tight' },
         btn(t('add_chore'), function () { blank(false); }), btn(t('ch_new_once'), function () { blank(true); }),
         btn(t('save'), function () {
@@ -1125,13 +1153,17 @@
           });
           return saveConfig(cfg, box).then(function () { return VIEWS.chores(); });
         }, 'pri')));
+      box.appendChild(h('h3', null, t('ch_hist_h')));
+      box.appendChild(h('p', { class: 'muted' }, t('ch_hist_help')));
+      box.appendChild(hist);
+      api('GET', '/api/v1/admin/chores/history?days=7').then(drawHistory, function () { /* the list above still works */ });
     });
   };
 
   VIEWS.alarms = function () {
     return Promise.all([loadConfig(), api('GET', '/api/v1/admin/devices')]).then(function (rs) {
       var cfg = rs[0].config, devices = rs[1], list = h('div'), box = h('div'), open = null;
-      var SOUNDS = [['melody', t('snd_melody')], ['chime', t('snd_chime')], ['bell', t('snd_bell')], ['soft', t('snd_soft')], ['beep', t('snd_beep')], ['none', t('al_sound_none')]];
+      var SOUNDS = [['task', t('snd_task')], ['melody', t('snd_melody')], ['chime', t('snd_chime')], ['bell', t('snd_bell')], ['soft', t('snd_soft')], ['beep', t('snd_beep')], ['none', t('al_sound_none')]];
       page(t('nav_alarms'), box);
       function soundName(v) { var f = SOUNDS.filter(function (o) { return o[0] === v; })[0]; return f ? f[1] : v; }
       function frames(a) {

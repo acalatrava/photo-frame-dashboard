@@ -297,3 +297,9 @@ html{-webkit-tap-highlight-color:transparent}
 
 .steps{margin:0 0 16px;padding-left:22px;display:grid;gap:8px}
 a.btn{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:var(--r-s);border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+
+.chhist { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 8px; }
+.chday-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.chday-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.chday-l li.ok .chday-m { color: #1b7f3b; font-weight: 700; }
+.chday-l li.bad .chday-m { color: #b3261e; font-weight: 700; }

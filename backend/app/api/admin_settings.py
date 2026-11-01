@@ -1,6 +1,6 @@
 import asyncio
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -15,6 +15,7 @@ from ..schemas.config import GlobalConfig
 from ..services import config_service
 from ..services.calendar import service as cal
 from ..services.cameras import service as cams
+from ..services.chores import service as chores
 from ..services.homeassistant import service as has
 from ..services.homeassistant.client import HAError
 from ..services.photos import service as photos
@@ -38,6 +39,12 @@ def get_config(db: Session = Depends(get_db)):
     }
 
 
+@router.get("/chores/history")
+def chores_history(days: int = Query(7, ge=1, le=30), db: Session = Depends(get_db)):
+    g, _ = config_service.get_global(db)
+    return chores.history(db, g, days)
+
+
 @router.put("/config")
 def put_config(body: dict, db: Session = Depends(get_db)):
     try:
@@ -45,6 +52,11 @@ def put_config(body: dict, db: Session = Depends(get_db)):
     except Exception as exc:  # pydantic ValidationError -> 422 with readable detail
         raise HTTPException(422, _errors(exc)) from exc
     old, _ = config_service.get_global(db)
+    known = {c.id for c in old.chores}
+    today = chores.local_day(cfg)
+    for c in cfg.chores:
+        if c.id not in known and not c.since:
+            c.since = today
     version = config_service.save_global(db, cfg)
     for c in old.calendars:
         if c.id not in {n.id for n in cfg.calendars}:
