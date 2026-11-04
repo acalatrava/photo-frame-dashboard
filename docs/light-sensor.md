@@ -45,6 +45,21 @@ Without the device administrator the app falls back to `black`. Activate it once
 adb shell dpm set-active-admin com.wesbos.homehq/.AdminReceiver
 ```
 
+### Waking a really-off screen with a knock (frames without a light sensor)
+
+A screen that is really off reports no touches, and a frame with no light sensor has nothing else to wake it. While the
+screen is in `off` mode the app therefore listens to the **accelerometer** and treats a short spike in the acceleration
+(a knock on the frame) as a touch: it turns the screen on and the touch is swallowed like any other waking touch. The
+listener only runs while the screen is really off, so it costs nothing the rest of the time.
+
+- Per frame, *Marcos > Pantalla > Reposo*, shown when the option is *Apagar pantalla*: **Encender con un golpecito en el
+  marco** (`display.wake_on_tap`, on by default) and its sensitivity (`display.tap_sensitivity`: `low`, `medium`, `high`).
+- The detector (`TapDetector.java`, unit tested in `kiosk/test`) looks at how much the acceleration changes between two
+  samples, learns the noise of the place and ignores the first 1.5 s after the screen locks and a second knock within 2 s.
+  A frame next to a washing machine needs a harder knock; if it wakes by itself from vibrations, lower the sensitivity.
+- Status: the detector is tested with synthetic data; it has not been tried on a real frame yet, so the thresholds may need
+  adjusting there.
+
 The partial wake lock draws a little more power than a normal sleeping tablet; a wall frame is on mains power.
 
 ## Calibration

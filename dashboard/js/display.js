@@ -120,6 +120,10 @@
     if (!usesHa()) return;
     if (D.presence.ha_active === true) { S.lastHaPresence = Date.now(); S.wake('ha'); }
   });
+  // A knock on a frame whose screen is really off: that state reports no touches, the accelerometer does.
+  App.on('native:tap', function () {
+    if (S.screen === 'off' && dsp().wake_on_tap !== false) S.wake('touch');
+  });
   // A sharp drop to almost no light means the room light was switched off: nobody needs the screen.
   App.on('native:lights_off', function () {
     if (prs().sleep_on_lights_off === false) return;

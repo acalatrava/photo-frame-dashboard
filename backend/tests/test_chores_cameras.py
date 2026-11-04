@@ -256,9 +256,19 @@ def test_chore_alert_defaults_and_task_sound(paired):
     from app.schemas.config import DeviceConfig
     c, dev, token = paired
     alert = DeviceConfig().sounds.chore_alert
-    assert alert.enabled and alert.sound == "task" and alert.snooze_min == 10 and alert.duration_s == 90
+    assert alert.enabled and alert.sound == "task" and alert.snooze_min == 10 and alert.duration_s == 15
     off = DeviceConfig.model_validate({"sounds": {"chore_alert": {"enabled": False, "snooze_min": 0}}}).sounds.chore_alert
     assert not off.enabled and off.snooze_min == 0
     r = c.post("/api/v1/admin/devices/%s/trigger" % dev, json={"action": "alert", "message": "x", "sound": "task"})
     assert r.status_code == 200, r.text
     assert c.post("/api/v1/admin/devices/%s/trigger" % dev, json={"action": "chore"}).status_code == 200
+
+
+def test_old_chore_alert_length_and_tap_wake_defaults():
+    from app.schemas.config import DeviceConfig
+    old = DeviceConfig.model_validate(migrate_device({"sounds": {"chore_alert": {"duration_s": 90, "snooze_min": 5}}}))
+    assert old.sounds.chore_alert.duration_s == 15 and old.sounds.chore_alert.snooze_min == 5
+    kept = DeviceConfig.model_validate(migrate_device({"sounds": {"chore_alert": {"duration_s": 40}}}))
+    assert kept.sounds.chore_alert.duration_s == 40
+    d = DeviceConfig().display
+    assert d.wake_on_tap is True and d.tap_sensitivity == "medium"

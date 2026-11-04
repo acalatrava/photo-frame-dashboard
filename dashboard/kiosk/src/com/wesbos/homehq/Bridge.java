@@ -147,6 +147,7 @@ final class Bridge {
       JSONObject cfg = new JSONObject(json);
       hw.applyPresence(cfg.optJSONObject("presence"));
       act.applyDisplay(cfg.optJSONObject("display"));
+      hw.applyDisplay(cfg.optJSONObject("display"));
     } catch (JSONException e) {
       Log.w(TAG, "Bad config from page", e);
     }

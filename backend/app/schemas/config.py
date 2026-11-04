@@ -325,6 +325,10 @@ class DisplayConfig(Strict):
     night_brightness: int = Field(5, ge=0, le=100)
     # Colour of the clock on the dim night screen.
     night_color: str = "#C22C1C"
+    # With the screen really off the panel does not report touches (and some frames have no light sensor), so the
+    # accelerometer listens for a knock on the frame to wake it. `tap_sensitivity` is how light that knock may be.
+    wake_on_tap: bool = True
+    tap_sensitivity: Literal["low", "medium", "high"] = "medium"
 
     @field_validator("night_start", "night_end")
     @classmethod
@@ -432,7 +436,7 @@ class ChoreAlertConfig(Strict):
     sound: Literal["task", "chime", "bell", "soft", "beep", "melody", "none"] = "task"
     volume: int = Field(85, ge=1, le=100)
     # The alert closes by itself after this long if nobody touches the frame.
-    duration_s: int = Field(90, ge=10, le=900)
+    duration_s: int = Field(15, ge=5, le=900)
     # Minutes before it comes back when it is postponed; 0 hides the button.
     snooze_min: int = Field(10, ge=0, le=60)
     speak: bool = False
@@ -665,6 +669,13 @@ def migrate_device(raw: dict) -> dict:
     if p.get("min_abs_lux") == OLD_ABS and p.get("min_rel_change") == OLD_REL:
         p["min_abs_lux"], p["min_rel_change"] = NEW_ABS, NEW_REL
         raw["presence"] = p
+    # The chore alert used to stay for 90 s by default; it is now 15 s, and a saved copy of the old default follows.
+    sounds = dict(raw.get("sounds") or {})
+    alert = dict(sounds.get("chore_alert") or {})
+    if alert.get("duration_s") == 90:
+        alert["duration_s"] = 15
+        sounds["chore_alert"] = alert
+        raw["sounds"] = sounds
     return raw
 
 

@@ -20,7 +20,8 @@ import org.json.JSONObject;
 import java.util.ArrayDeque;
 
 /**
- * Light sensor, activity detection and real screen off/on for the frame.
+ * Light sensor, activity detection and real screen off/on for the frame. While the screen is really off, the
+ * accelerometer listens for a knock on the frame, because a screen in that state does not report touches.
  *
  * One instance lives for the whole process, so sensing continues while the activity is paused (for example
  * when the screen is really off). Samples are taken from sensor callbacks and from a one second tick, because
@@ -49,6 +50,10 @@ final class Hardware implements SensorEventListener {
   private final Handler main;
   private final SensorManager sm;
   private final Sensor light;
+  private final Sensor accel;
+  private final TapDetector tap = new TapDetector(new TapDetector.Params());
+  private volatile boolean wakeOnTap = true;
+  private boolean tapListening;
   private final PowerManager pm;
   private final DevicePolicyManager dpm;
   private final ComponentName admin;
@@ -86,6 +91,7 @@ final class Hardware implements SensorEventListener {
     main = new Handler(worker.getLooper());
     sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
     light = sm != null ? sm.getDefaultSensor(Sensor.TYPE_LIGHT) : null;
+    accel = sm != null ? sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) : null;
     pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
     dpm = (DevicePolicyManager) c.getSystemService(Context.DEVICE_POLICY_SERVICE);
     admin = new ComponentName(c, AdminReceiver.class);
@@ -105,6 +111,7 @@ final class Hardware implements SensorEventListener {
     if (!started) return;
     started = false;
     if (sm != null) sm.unregisterListener(this);
+    tapListening = false;
     main.removeCallbacks(tick);
     releaseCpuLock();
   }
@@ -127,6 +134,27 @@ final class Hardware implements SensorEventListener {
     refreshParams();
   }
 
+  /** Applies the display section: whether a knock wakes a screen that is really off, and how light it may be. */
+  synchronized void applyDisplay(JSONObject d) {
+    if (d == null) return;
+    wakeOnTap = d.optBoolean("wake_on_tap", true);
+    tap.setParams(TapDetector.Params.forSensitivity(d.optString("tap_sensitivity", "medium")));
+    if (!wakeOnTap) stopTapListening();
+    else if ("off".equals(screen)) startTapListening();
+  }
+
+  private synchronized void startTapListening() {
+    if (tapListening || accel == null || !wakeOnTap || sm == null) return;
+    tap.arm(System.currentTimeMillis());
+    tapListening = sm.registerListener(this, accel, SensorManager.SENSOR_DELAY_GAME, main);
+  }
+
+  private synchronized void stopTapListening() {
+    if (!tapListening) return;
+    tapListening = false;
+    if (sm != null && accel != null) sm.unregisterListener(this, accel);
+  }
+
   synchronized void setSensitivityOverride(String v) {
     override = v == null ? "" : v;
     refreshParams();
@@ -141,6 +169,13 @@ final class Hardware implements SensorEventListener {
   @Override public void onSensorChanged(SensorEvent e) {
     if (e.values == null || e.values.length == 0) return;
     long now = System.currentTimeMillis();
+    if (e.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+      if (e.values.length >= 3 && tap.onSample(now, e.values[0], e.values[1], e.values[2])) {
+        Sink s = sink;
+        if (s != null) s.emit("tap", "{\"t\":" + now + "}");
+      }
+      return;
+    }
     // This sensor delivers two near-simultaneous readings per cycle (differing by about 1 lux); keep the first.
     if (now - lastEventT < 50) return;
     lastEventT = now;
@@ -192,6 +227,7 @@ final class Hardware implements SensorEventListener {
     JSONObject o = new JSONObject();
     try {
       o.put("hasSensor", light != null);
+      o.put("hasAccelerometer", accel != null);
       if (light != null) {
         o.put("name", light.getName()); o.put("vendor", light.getVendor());
         o.put("maxRange", light.getMaximumRange()); o.put("resolution", light.getResolution());
@@ -230,6 +266,7 @@ final class Hardware implements SensorEventListener {
       acquireCpuLock();
       dpm.lockNow();
       screen = "off";
+      startTapListening();
       return true;
     } catch (SecurityException e) {
       Log.w(TAG, "lockNow refused", e);
@@ -241,6 +278,7 @@ final class Hardware implements SensorEventListener {
   /** Brings the screen back after a real off (touch cannot do it, only a wake-up). */
   @SuppressWarnings("deprecation")
   void wakeReal() {
+    stopTapListening();
     PowerManager.WakeLock w = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK
         | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "homehq:wake");
     w.acquire(3000);

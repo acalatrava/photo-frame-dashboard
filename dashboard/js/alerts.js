@@ -108,7 +108,7 @@
   // that was busy (an alarm, the hourly show) or has just reloaded still reminds within the next few minutes.
   var CHORE_GRACE = 5;
   function choreCfg() {
-    return Object.assign({ enabled: true, sound: 'task', volume: 85, duration_s: 90, snooze_min: 10, speak: false }, sounds().chore_alert);
+    return Object.assign({ enabled: true, sound: 'task', volume: 85, duration_s: 15, snooze_min: 10, speak: false }, sounds().chore_alert);
   }
   function personName(id) { return id ? App.person(id).name : ''; }
 

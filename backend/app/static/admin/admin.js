@@ -27,6 +27,22 @@
       chime_sound: 'Qué suena', chime_strikes: 'Campanadas de la hora (se pueden usar sin el sonido anterior)', chime_scene: 'Animación de la hora: enciende el marco en reposo, una distinta cada hora (se puede usar sin sonido)', chime_hour_h: 'Campanadas y animación', chime_next: 'Simular la próxima hora', chime_test: 'o probar la de las…', chime_test_btn: 'Probar', chime_test_help: 'La simulación reproduce todo (sonido, campanadas y animación) en este marco aunque las opciones estén desactivadas.', chime_quiet: 'No molestar (silencio en este tramo)', quiet_start: 'Desde', quiet_end: 'Hasta', test_alert: 'Probar sonido y voz', test_msg: 'Prueba del marco',
       chore_alert_h: 'Aviso de tareas con hora', chore_alert_on: 'Avisar a pantalla completa cuando llega la hora de una tarea', chore_alert_secs: 'Se cierra solo a los (s)', chore_alert_snooze: 'Posponer (min, 0 = sin botón)', chore_alert_speak: 'Leer la tarea en voz alta', chore_alert_test: 'Probar aviso de tarea', snd_task: 'Tarea (sonido especial)',
       ch_hist_h: 'Últimos días', ch_hist_help: 'Qué tocaba cada día y si se hizo. Se guarda el historial de los últimos meses; el marco enseña la última semana.', ch_hist_none: 'Ese día no había tareas.', ch_hist_done_on: 'hecha el',
+      dv_tab_general: 'General', dv_tab_screen: 'Pantalla', dv_tab_presence: 'Presencia', dv_tab_photos: 'Fotos', dv_tab_sound: 'Sonido y avisos', dv_tab_layout: 'Inicio y personas',
+      dv_s_identity: 'Identidad', dv_s_identity_h: 'Cómo se llama este marco, dónde está y en qué idioma habla.',
+      dv_s_brightness: 'Brillo', dv_s_brightness_h: 'Cuánta luz da la pantalla durante el día.',
+      dv_s_sleep: 'Reposo', dv_s_sleep_h: 'Cuándo y cómo se apaga la pantalla cuando nadie la usa.',
+      dv_wake_tap: 'Encender con un golpecito en el marco', dv_tap_sens: 'Sensibilidad del golpecito',
+      dv_tap_help: 'Con «Apagar pantalla» el panel no detecta toques. Si esto está activado, el marco escucha su acelerómetro y se enciende al darle un golpecito. Sirve sobre todo en marcos sin sensor de luz. Si se enciende solo por vibraciones, baja la sensibilidad.',
+      dv_s_night: 'Modo noche', dv_s_night_h: 'Pantalla tenue con un reloj discreto durante la noche.',
+      dv_s_presence: 'Detección de presencia', dv_s_presence_h: 'Cómo sabe el marco que hay alguien cerca para encenderse.',
+      dv_s_light: 'Sensor de luz', dv_s_light_h: 'Afinado de la detección por luz y apagado cuando se apaga la luz de la habitación. Solo para marcos con sensor.',
+      dv_s_slides: 'Pase de fotos', dv_s_slides_h: 'Qué álbum se muestra y cada cuánto cambia la foto.',
+      dv_s_overlay: 'Datos sobre las fotos', dv_s_overlay_h: 'Color del texto y la información que aparece encima de las fotos.',
+      dv_s_volume: 'Volumen', dv_s_chorealert_h: 'Cuando llega la hora de una tarea, el marco se enciende y la muestra a pantalla completa.',
+      dv_s_chime: 'Campanadas y alerta horaria', dv_s_chime_h: 'Sonido a las horas, campanadas y la animación de cada hora. Cada parte se activa por separado.',
+      dv_s_start: 'Pantalla de inicio', dv_s_people: 'Personas en este marco', dv_s_people_h: 'Las personas marcadas son las que se muestran en este marco; sin marcar, aparecen todas.',
+      ch_search: 'Buscar tarea…', ch_count: '{n} tareas', ch_nomatch: 'Ninguna tarea coincide con el filtro.', ch_f_who: 'De quién', ch_f_everyone: 'Todos', ch_f_show: 'Mostrar', ch_f_all: 'Todas', ch_f_repeat: 'Repetitivas', ch_f_once: 'Una vez', ch_f_paused: 'En pausa', ch_f_group: 'Agrupar', ch_group_person: 'Por persona', ch_group_list: 'Lista',
+      ch_group_empty: 'Sin tareas.', ch_add_for: 'Añadir para {name}', ch_add_house: 'Añadir tarea de la casa', ch_dup: 'Duplicar', ch_copy: '(copia)', ch_done_edit: 'Listo', ch_edit_h: 'Editar tarea', ch_unsaved: 'Cambios sin guardar',
       ch_kind_repeat: 'Se repite', ch_kind_once: 'Una sola vez', ch_new_once: 'Nueva tarea de una vez', ch_edit: 'Editar', ch_close: 'Cerrar', ch_untitled: 'Tarea sin título',
       ch_what: '¿Qué hay que hacer?', ch_who: '¿Quién la hace?', ch_who_help: 'Cada persona marcada tiene su propia casilla. Sin marcar a nadie es una tarea de toda la casa (una sola casilla).',
       ch_when: '¿Cuándo?', ch_every_day: 'Todos los días', ch_weekdays: 'Lunes a viernes', ch_weekend: 'Fin de semana', ch_due: 'Para el día',
@@ -156,6 +172,22 @@
       chime_sound: 'What plays', chime_strikes: 'Bell strikes for the hour (can be used without the sound above)', chime_scene: 'Hourly animation: wakes a resting frame, a different one each hour (can be used without sound)', chime_hour_h: 'Strikes and animation', chime_next: 'Simulate the next hour', chime_test: 'or test the one for…', chime_test_btn: 'Test', chime_test_help: 'The simulation plays everything (sound, strikes and animation) on this frame even if the options are off.', chime_quiet: 'Do not disturb (silent in this window)', quiet_start: 'From', quiet_end: 'Until', test_alert: 'Test sound and voice', test_msg: 'Frame test',
       chore_alert_h: 'Alert for chores with a time', chore_alert_on: 'Take over the screen when the time of a chore comes', chore_alert_secs: 'Closes by itself after (s)', chore_alert_snooze: 'Snooze (min, 0 = no button)', chore_alert_speak: 'Read the chore aloud', chore_alert_test: 'Test chore alert', snd_task: 'Chore (special sound)',
       ch_hist_h: 'Last days', ch_hist_help: 'What was due each day and whether it was done. The history is kept for months; the frame shows the last week.', ch_hist_none: 'There were no chores that day.', ch_hist_done_on: 'done on',
+      dv_tab_general: 'General', dv_tab_screen: 'Screen', dv_tab_presence: 'Presence', dv_tab_photos: 'Photos', dv_tab_sound: 'Sound and alerts', dv_tab_layout: 'Home and people',
+      dv_s_identity: 'Identity', dv_s_identity_h: 'What this frame is called, where it is and which language it speaks.',
+      dv_s_brightness: 'Brightness', dv_s_brightness_h: 'How bright the screen is during the day.',
+      dv_s_sleep: 'Rest', dv_s_sleep_h: 'When and how the screen turns off when nobody is using it.',
+      dv_wake_tap: 'Wake with a knock on the frame', dv_tap_sens: 'Knock sensitivity',
+      dv_tap_help: 'With “Turn screen off” the panel does not detect touches. With this on, the frame listens to its accelerometer and wakes when you knock on it. It is meant for frames without a light sensor. If it wakes by itself from vibrations, lower the sensitivity.',
+      dv_s_night: 'Night mode', dv_s_night_h: 'A dim screen with a discreet clock during the night.',
+      dv_s_presence: 'Presence detection', dv_s_presence_h: 'How the frame knows somebody is near, to wake up.',
+      dv_s_light: 'Light sensor', dv_s_light_h: 'Fine tuning of the light detection and of turning off when the room light goes out. Only for frames with a sensor.',
+      dv_s_slides: 'Photo slideshow', dv_s_slides_h: 'Which album is shown and how often the photo changes.',
+      dv_s_overlay: 'Information on the photos', dv_s_overlay_h: 'Text colour and the information that appears over the photos.',
+      dv_s_volume: 'Volume', dv_s_chorealert_h: 'When the time of a chore comes, the frame wakes up and shows it full screen.',
+      dv_s_chime: 'Chime and hourly alert', dv_s_chime_h: 'Sound on the hour, bell strikes and the animation of each hour. Each part can be switched on its own.',
+      dv_s_start: 'Home screen', dv_s_people: 'People on this frame', dv_s_people_h: 'The people ticked are shown on this frame; with none ticked, everybody is.',
+      ch_search: 'Search chores…', ch_count: '{n} chores', ch_nomatch: 'No chore matches the filter.', ch_f_who: 'Whose', ch_f_everyone: 'Everyone', ch_f_show: 'Show', ch_f_all: 'All', ch_f_repeat: 'Repeating', ch_f_once: 'One-off', ch_f_paused: 'Paused', ch_f_group: 'Group', ch_group_person: 'By person', ch_group_list: 'List',
+      ch_group_empty: 'No chores.', ch_add_for: 'Add for {name}', ch_add_house: 'Add a household chore', ch_dup: 'Duplicate', ch_copy: '(copy)', ch_done_edit: 'Done', ch_edit_h: 'Edit chore', ch_unsaved: 'Unsaved changes',
       ch_kind_repeat: 'Repeats', ch_kind_once: 'One time only', ch_new_once: 'New one-off task', ch_edit: 'Edit', ch_close: 'Close', ch_untitled: 'Untitled chore',
       ch_what: 'What needs doing?', ch_who: 'Who does it?', ch_who_help: 'Every selected person gets their own checkbox. With nobody selected it is a household chore (one checkbox).',
       ch_when: 'When?', ch_every_day: 'Every day', ch_weekdays: 'Monday to Friday', ch_weekend: 'Weekend', ch_due: 'Due on',
@@ -417,6 +449,17 @@
     menu: ['M7 3v8', 'M4.5 3v5a2.5 2.5 0 0 0 5 0V3', 'M7 11v10', 'M17 21V3c-2.5 1.5-3.5 4-3.5 8h3.5'],
     agents: ['M12 2v4', 'M7 6h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z', 'M9 12h.01', 'M15 12h.01', 'M9 21h6'],
     burger: ['M4 6h16', 'M4 12h16', 'M4 18h16'], close: ['M18 6L6 18', 'M6 6l12 12'], plus: ['M12 5v14', 'M5 12h14'], copy: ['M9 9h11v11H9z', 'M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'],
+    volume: ['M11 5L6 9H2v6h4l5 4V5z', 'M15.5 8.5a5 5 0 0 1 0 7', 'M19 5a10 10 0 0 1 0 14'],
+    moon: ['M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'],
+    eye: ['M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+    grid: ['M3 3h7v7H3z', 'M14 3h7v7h-7z', 'M14 14h7v7h-7z', 'M3 14h7v7H3z'],
+    edit: ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z'],
+    trash: ['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6'],
+    search: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M21 21l-4.3-4.3'],
+    clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2'],
+    power: ['M18.4 6.6a9 9 0 1 1-12.8 0', 'M12 2v10'],
+    repeat: ['M17 1l4 4-4 4', 'M3 11V9a4 4 0 0 1 4-4h14', 'M7 23l-4-4 4-4', 'M21 13v2a4 4 0 0 1-4 4H3'],
+    pause: ['M6 4h4v16H6z', 'M14 4h4v16h-4z'],
     lock: ['M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', 'M7 11V7a5 5 0 0 1 10 0v4']
   };
   function icon(name) {
@@ -670,6 +713,34 @@
     return h('span', null, version + ' ', h('span', { class: 'pill ' + (outdated ? 'warn' : 'ok') }, outdated ? t('upd_outdated') : t('upd_ok')));
   }
 
+  /* A card with an icon, a title and a line of help, used to split long forms into things that can be found at a glance. */
+  function section(ic, title, help, nodes) {
+    return h('div', { class: 'card sect' },
+      h('div', { class: 'sect-h' }, h('i', null, icon(ic)), h('div', null, h('h3', null, title), help ? h('p', { class: 'muted' }, help) : null)),
+      nodes);
+  }
+
+  /* Tabs with an icon each; tabs is a list of [key, icon, label, nodes]. The one open last time stays open. */
+  function tabset(tabs, start) {
+    var bar = h('div', { class: 'tabs', role: 'tablist' }), wrap = h('div', { class: 'tabset' }, bar), panels = {}, buttons = {};
+    function open(key) {
+      state.devTab = key;
+      tabs.forEach(function (tb) {
+        panels[tb[0]].hidden = tb[0] !== key;
+        buttons[tb[0]].className = 'tab' + (tb[0] === key ? ' on' : '');
+        buttons[tb[0]].setAttribute('aria-selected', tb[0] === key ? 'true' : 'false');
+      });
+    }
+    tabs.forEach(function (tb) {
+      buttons[tb[0]] = h('button', { type: 'button', role: 'tab', class: 'tab', onclick: function () { open(tb[0]); } }, icon(tb[1]), h('span', null, tb[2]));
+      panels[tb[0]] = h('div', { class: 'tabpanel', role: 'tabpanel' }, tb[3]);
+      bar.appendChild(buttons[tb[0]]);
+    });
+    tabs.forEach(function (tb) { wrap.appendChild(panels[tb[0]]); });
+    open(tabs.some(function (tb) { return tb[0] === start; }) ? start : tabs[0][0]);
+    return wrap;
+  }
+
   function deviceEditor(id, albums, global) {
     return api('GET', '/api/v1/admin/devices/' + id).then(function (d) {
       var c = d.config;
@@ -701,88 +772,111 @@
         });
         peopleSel.appendChild(h('label', { class: 'chk' }, el, p.name));
       });
-      box.appendChild(h('div', { class: 'card' },
-        h('h3', null, d.name + ' · ' + t('device_id') + ' ' + d.id),
-        h('p', { class: 'muted' }, [t('ip') + ': ' + (d.last_ip || '—'), t('app_version') + ': ' + (d.app_version || '—'), t('version_cfg') + ': ' + d.config_version].join(' · ')),
+      function test(label, body, ic) {
+        return btn(label, function () {
+          return api('POST', '/api/v1/admin/devices/' + id + '/trigger', body).then(function () { flash(box, 'ok', t('al_tested')); });
+        });
+      }
+      function command(label, type, ic, cls) {
+        return btn(label, function () { return api('POST', '/api/v1/admin/devices/' + id + '/command', { type: type }); }, cls);
+      }
+      var soundOptions = [['task', t('snd_task')], ['chime', t('snd_chime')], ['bell', t('snd_bell')], ['soft', t('snd_soft')], ['beep', t('snd_beep')], ['melody', t('snd_melody')], ['none', t('al_sound_none')]];
+
+      var head = h('div', { class: 'card devhead' },
+        h('div', { class: 'devhead-t' }, h('i', null, icon('devices')),
+          h('div', null, h('h3', null, d.name),
+            h('p', { class: 'muted' }, [t('device_id') + ' ' + d.id, t('ip') + ': ' + (d.last_ip || '—'), t('app_version') + ': ' + (d.app_version || '—'), t('version_cfg') + ': ' + d.config_version].join(' · ')))),
         h('div', { class: 'row tight' },
-          btn(t('command_wake'), function () { return api('POST', '/api/v1/admin/devices/' + id + '/command', { type: 'wake' }); }),
-          btn(t('command_sleep'), function () { return api('POST', '/api/v1/admin/devices/' + id + '/command', { type: 'sleep' }); }),
-          btn(t('command_reload'), function () { return api('POST', '/api/v1/admin/devices/' + id + '/command', { type: 'reload' }); }),
-          btn(t('command_identify'), function () { return api('POST', '/api/v1/admin/devices/' + id + '/command', { type: 'identify' }); }),
+          command(t('command_wake'), 'wake'), command(t('command_sleep'), 'sleep'), command(t('command_reload'), 'reload'), command(t('command_identify'), 'identify'),
           btn(t('command_update'), function () { return api('POST', '/api/v1/admin/devices/' + id + '/command', { type: 'update' }).then(function () { flash(box, 'ok', t('upd_cmd_sent')); }); }),
-          btn(t('revoke'), function () { if (!confirm(t('revoke_confirm'))) return; return api('DELETE', '/api/v1/admin/devices/' + id).then(function () { go('devices'); }); }, 'bad')),
-        h('p'),
-        h('div', { class: 'row' }, input(name, 'name', t('name')), input(c, 'room', t('room')),
-          select(c, 'language', t('language'), [['inherit', t('inherit')], ['es-ES', 'Español (España)'], ['en', 'English']])),
-        h('h3', null, t('display')),
-        h('div', { class: 'row' },
-          select(c, 'display.brightness_mode', t('brightness_mode'), [['automatic', t('automatic')], ['manual', t('manual')], ['always_on', t('always_on')]]),
-          input(c, 'display.brightness_min', t('brightness_min'), { type: 'number', min: 1, max: 100 }),
-          input(c, 'display.brightness_max', t('brightness_max'), { type: 'number', min: 1, max: 100 }),
-          input(c, 'display.inactivity_timeout', t('inactivity_timeout'), { type: 'number', min: 10 }),
-          select(c, 'display.screen_off', t('screen_off'), [['never', t('never_off')], ['black', t('black')], ['off', t('off')]])),
-        h('div', { class: 'row' }, check(c, 'display.night_mode', t('night_mode')), input(c, 'display.night_start', t('night_start'), { type: 'time' }),
-          input(c, 'display.night_end', t('night_end'), { type: 'time' }), input(c, 'display.night_brightness', t('night_brightness'), { type: 'number', min: 0, max: 100 }),
-          color(c, 'display.night_color', t('night_color'))),
-        h('h3', null, t('presence')),
-        h('div', { class: 'row' }, check(c, 'presence.enabled', t('enabled')),
-          select(c, 'presence.provider', t('provider'), [['light_sensor', t('light_sensor')], ['homeassistant', t('homeassistant')], ['combined', t('combined')], ['none', t('none')]]),
-          select(c, 'presence.sensitivity', t('sensitivity'), [['low', t('low')], ['medium', t('medium')], ['high', t('high')]])),
-        h('div', { class: 'row' }, input(c, 'presence.min_abs_lux', t('min_abs_lux'), { type: 'number', step: 0.5 }),
-          input(c, 'presence.min_rel_change', t('min_rel_change'), { type: 'number', step: 0.05 }),
-          input(c, 'presence.min_event_gap_s', t('min_gap'), { type: 'number', step: 0.5 }),
-          input(c, 'presence.activity_hold_s', t('hold'), { type: 'number' }),
-          input(c, 'presence.ha_hold_seconds', t('ha_hold'), { type: 'number' })),
-        h('div', { class: 'row' }, check(c, 'presence.sleep_on_lights_off', t('sleep_on_lights_off')), input(c, 'presence.lights_off_lux', t('lights_off_lux'), { type: 'number', min: 1, max: 50 })),
-        h('p', { class: 'muted' }, t('lights_off_help')),
-        h('div', null, h('label', null, t('ha_entities')), haEnts),
-        h('h3', null, t('photos_cfg')),
-        h('div', { class: 'row' }, check(c, 'photos.enabled', t('enabled')), select(c, 'photos.album_id', t('album'), albumOpts, { nullable: true }),
-          input(c, 'photos.interval_s', t('interval'), { type: 'number', min: 5 }),
-          select(c, 'photos.order', t('order'), [['random', t('random')], ['chronological', t('chronological')]]),
-          select(c, 'photos.fit', t('fit'), [['cover', t('cover')], ['contain', t('contain')]]),
-          input(c, 'photos.cache_limit', t('cache_limit'), { type: 'number', min: 10, max: 400 })),
-        h('div', { class: 'row' }, color(c, 'photos.text_color', t('text_color')),
-          select(c, 'photos.transition', t('transition'), [['fade', t('tr_fade')], ['none', t('tr_none')]])),
-        check(c, 'photos.show_overlay', t('overlay')),
-        h('label', null, t('widgets_h')), widgetsSel, h('p', { class: 'muted' }, t('widgets_help')),
-        h('h3', null, t('sounds_h')),
-        h('div', { class: 'row' }, input(c, 'sounds.volume', t('sounds_volume'), { type: 'number', min: 0, max: 100 }),
-          check(c, 'sounds.chime.enabled', t('chime_enabled')),
-          select(c, 'sounds.chime.every', t('chime_every'), [['hour', t('ev_hour')], ['half', t('ev_half')]]),
-          select(c, 'sounds.chime.sound', t('chime_sound'), [['chime', t('snd_chime')], ['bell', t('snd_bell')], ['soft', t('snd_soft')], ['speak', t('snd_speak')]])),
-        h('h4', null, t('chore_alert_h')),
-        h('div', { class: 'row' }, check(c, 'sounds.chore_alert.enabled', t('chore_alert_on')),
-          select(c, 'sounds.chore_alert.sound', t('chime_sound'), [['task', t('snd_task')], ['chime', t('snd_chime')], ['bell', t('snd_bell')], ['soft', t('snd_soft')], ['beep', t('snd_beep')], ['melody', t('snd_melody')], ['none', t('al_sound_none')]]),
-          input(c, 'sounds.chore_alert.volume', t('al_volume'), { type: 'number', min: 1, max: 100 })),
-        h('div', { class: 'row' }, input(c, 'sounds.chore_alert.duration_s', t('chore_alert_secs'), { type: 'number', min: 10, max: 900 }),
-          input(c, 'sounds.chore_alert.snooze_min', t('chore_alert_snooze'), { type: 'number', min: 0, max: 60 }), check(c, 'sounds.chore_alert.speak', t('chore_alert_speak'))),
-        h('div', { class: 'row tight' }, btn(t('chore_alert_test'), function () {
-          return api('POST', '/api/v1/admin/devices/' + id + '/trigger', { action: 'chore' }).then(function () { flash(box, 'ok', t('al_tested')); });
-        })),
-        h('h4', null, t('chime_hour_h')),
-        h('div', { class: 'row' }, check(c, 'sounds.chime.strikes', t('chime_strikes')), check(c, 'sounds.chime.scene', t('chime_scene'))),
-        h('div', { class: 'row' }, check(c, 'sounds.chime.quiet', t('chime_quiet')), input(c, 'sounds.chime.quiet_start', t('quiet_start'), { type: 'time' }),
-          input(c, 'sounds.chime.quiet_end', t('quiet_end'), { type: 'time' })),
-        h('div', { class: 'row tight' }, btn(t('test_alert'), function () {
-          return api('POST', '/api/v1/admin/devices/' + id + '/trigger', { action: 'alert', message: t('test_msg'), speak: true, sound: 'bell', duration_s: 10 }).then(function () { flash(box, 'ok', t('al_tested')); });
-        })),
-        h('div', { class: 'row tight' }, btn(t('chime_next') + ' (' + two2((new Date().getHours() + 1) % 24) + ':00)', function () {
-          return api('POST', '/api/v1/admin/devices/' + id + '/trigger', { action: 'chime', hour: (new Date().getHours() + 1) % 24 }).then(function () { flash(box, 'ok', t('al_tested')); });
-        }), h('label', null, t('chime_test')), hourPick, btn(t('chime_test_btn'), function () {
-          return api('POST', '/api/v1/admin/devices/' + id + '/trigger', { action: 'chime', hour: +hourPick.value }).then(function () { flash(box, 'ok', t('al_tested')); });
-        })),
-        h('p', { class: 'muted' }, t('chime_test_help')),
-        h('h3', null, t('layout')),
-        h('div', { class: 'row' }, select(c, 'layout.default_view', t('default_view'), views),
-          select(c, 'layout.calendar_mode', t('calendar_mode'), [['day', t('cal_mode_day')], ['3day', t('cal_mode_3day')], ['week', t('cal_mode_week')], ['month', t('cal_mode_month')]]),
-          input(c, 'layout.ambient_after_s', t('ambient_after'), { type: 'number', min: 15 }),
-          input(c, 'layout.home_after_s', t('home_after'), { type: 'number', min: 10 })),
-        peopleSel,
-        h('p', { class: 'muted' }, t('calendar_mode_help')),
-        btn(t('save'), function () {
-          return api('PUT', '/api/v1/admin/devices/' + id, { name: name.name, config: c }).then(function () { flash(box, 'ok', t('saved')); });
-        }, 'pri')));
+          btn(t('revoke'), function () { if (!confirm(t('revoke_confirm'))) return; return api('DELETE', '/api/v1/admin/devices/' + id).then(function () { go('devices'); }); }, 'bad')));
+
+      var offSelect = select(c, 'display.screen_off', t('screen_off'), [['never', t('never_off')], ['black', t('black')], ['off', t('off')]]);
+      var tapBox = h('div', { class: 'tapbox' }, h('div', { class: 'row' }, check(c, 'display.wake_on_tap', t('dv_wake_tap')),
+        select(c, 'display.tap_sensitivity', t('dv_tap_sens'), [['low', t('low')], ['medium', t('medium')], ['high', t('high')]])),
+        h('p', { class: 'muted' }, t('dv_tap_help')));
+      tapBox.hidden = c.display.screen_off !== 'off';
+      offSelect.querySelector('select').addEventListener('change', function () { tapBox.hidden = c.display.screen_off !== 'off'; });
+
+      var tabs = [
+        ['general', 'general', t('dv_tab_general'), [
+          section('devices', t('dv_s_identity'), t('dv_s_identity_h'),
+            h('div', { class: 'row' }, input(name, 'name', t('name')), input(c, 'room', t('room')),
+              select(c, 'language', t('language'), [['inherit', t('inherit')], ['es-ES', 'Español (España)'], ['en', 'English']])))]],
+        ['screen', 'devices', t('dv_tab_screen'), [
+          section('sensor', t('dv_s_brightness'), t('dv_s_brightness_h'),
+            h('div', { class: 'row' },
+              select(c, 'display.brightness_mode', t('brightness_mode'), [['automatic', t('automatic')], ['manual', t('manual')], ['always_on', t('always_on')]]),
+              input(c, 'display.brightness_min', t('brightness_min'), { type: 'number', min: 1, max: 100 }),
+              input(c, 'display.brightness_max', t('brightness_max'), { type: 'number', min: 1, max: 100 }))),
+          section('power', t('dv_s_sleep'), t('dv_s_sleep_h'),
+            [h('div', { class: 'row' }, input(c, 'display.inactivity_timeout', t('inactivity_timeout'), { type: 'number', min: 10 }), offSelect),
+              tapBox]),
+          section('moon', t('dv_s_night'), t('dv_s_night_h'),
+            [h('div', { class: 'row' }, check(c, 'display.night_mode', t('night_mode'))),
+              h('div', { class: 'row' }, input(c, 'display.night_start', t('night_start'), { type: 'time' }), input(c, 'display.night_end', t('night_end'), { type: 'time' }),
+                input(c, 'display.night_brightness', t('night_brightness'), { type: 'number', min: 0, max: 100 }), color(c, 'display.night_color', t('night_color')))])]],
+        ['presence', 'account', t('dv_tab_presence'), [
+          section('account', t('dv_s_presence'), t('dv_s_presence_h'),
+            [h('div', { class: 'row' }, check(c, 'presence.enabled', t('enabled')),
+              select(c, 'presence.provider', t('provider'), [['light_sensor', t('light_sensor')], ['homeassistant', t('homeassistant')], ['combined', t('combined')], ['none', t('none')]]),
+              select(c, 'presence.sensitivity', t('sensitivity'), [['low', t('low')], ['medium', t('medium')], ['high', t('high')]])),
+              h('div', null, h('label', null, t('ha_entities')), haEnts)]),
+          section('sensor', t('dv_s_light'), t('dv_s_light_h'),
+            [h('div', { class: 'row' }, input(c, 'presence.min_abs_lux', t('min_abs_lux'), { type: 'number', step: 0.5 }),
+              input(c, 'presence.min_rel_change', t('min_rel_change'), { type: 'number', step: 0.05 }),
+              input(c, 'presence.min_event_gap_s', t('min_gap'), { type: 'number', step: 0.5 }),
+              input(c, 'presence.activity_hold_s', t('hold'), { type: 'number' }),
+              input(c, 'presence.ha_hold_seconds', t('ha_hold'), { type: 'number' })),
+              h('div', { class: 'row' }, check(c, 'presence.sleep_on_lights_off', t('sleep_on_lights_off')), input(c, 'presence.lights_off_lux', t('lights_off_lux'), { type: 'number', min: 1, max: 50 })),
+              h('p', { class: 'muted' }, t('lights_off_help'))])]],
+        ['photos', 'photos', t('dv_tab_photos'), [
+          section('photos', t('dv_s_slides'), t('dv_s_slides_h'),
+            [h('div', { class: 'row' }, check(c, 'photos.enabled', t('enabled')), select(c, 'photos.album_id', t('album'), albumOpts, { nullable: true }),
+              input(c, 'photos.interval_s', t('interval'), { type: 'number', min: 5 }),
+              select(c, 'photos.order', t('order'), [['random', t('random')], ['chronological', t('chronological')]])),
+              h('div', { class: 'row' }, select(c, 'photos.fit', t('fit'), [['cover', t('cover')], ['contain', t('contain')]]),
+                select(c, 'photos.transition', t('transition'), [['fade', t('tr_fade')], ['none', t('tr_none')]]),
+                input(c, 'photos.cache_limit', t('cache_limit'), { type: 'number', min: 10, max: 400 }))]),
+          section('eye', t('dv_s_overlay'), t('dv_s_overlay_h'),
+            [h('div', { class: 'row' }, color(c, 'photos.text_color', t('text_color')), check(c, 'photos.show_overlay', t('overlay'))),
+              h('label', null, t('widgets_h')), widgetsSel, h('p', { class: 'muted' }, t('widgets_help'))])]],
+        ['sound', 'volume', t('dv_tab_sound'), [
+          section('volume', t('dv_s_volume'), null,
+            h('div', { class: 'row' }, input(c, 'sounds.volume', t('sounds_volume'), { type: 'number', min: 0, max: 100 }), test(t('test_alert'), { action: 'alert', message: t('test_msg'), speak: true, sound: 'bell', duration_s: 10 }))),
+          section('chores', t('chore_alert_h'), t('dv_s_chorealert_h'),
+            [h('div', { class: 'row' }, check(c, 'sounds.chore_alert.enabled', t('chore_alert_on')), select(c, 'sounds.chore_alert.sound', t('chime_sound'), soundOptions),
+              input(c, 'sounds.chore_alert.volume', t('al_volume'), { type: 'number', min: 1, max: 100 })),
+              h('div', { class: 'row' }, input(c, 'sounds.chore_alert.duration_s', t('chore_alert_secs'), { type: 'number', min: 5, max: 900 }),
+                input(c, 'sounds.chore_alert.snooze_min', t('chore_alert_snooze'), { type: 'number', min: 0, max: 60 }), check(c, 'sounds.chore_alert.speak', t('chore_alert_speak'))),
+              h('div', { class: 'row tight' }, test(t('chore_alert_test'), { action: 'chore' }))]),
+          section('alarms', t('dv_s_chime'), t('dv_s_chime_h'),
+            [h('div', { class: 'row' }, check(c, 'sounds.chime.enabled', t('chime_enabled')),
+              select(c, 'sounds.chime.every', t('chime_every'), [['hour', t('ev_hour')], ['half', t('ev_half')]]),
+              select(c, 'sounds.chime.sound', t('chime_sound'), [['chime', t('snd_chime')], ['bell', t('snd_bell')], ['soft', t('snd_soft')], ['speak', t('snd_speak')]])),
+              h('div', { class: 'row' }, check(c, 'sounds.chime.strikes', t('chime_strikes')), check(c, 'sounds.chime.scene', t('chime_scene'))),
+              h('div', { class: 'row' }, check(c, 'sounds.chime.quiet', t('chime_quiet')), input(c, 'sounds.chime.quiet_start', t('quiet_start'), { type: 'time' }),
+                input(c, 'sounds.chime.quiet_end', t('quiet_end'), { type: 'time' })),
+              h('div', { class: 'row tight' }, test(t('chime_next') + ' (' + two2((new Date().getHours() + 1) % 24) + ':00)', { action: 'chime', hour: (new Date().getHours() + 1) % 24 }),
+                h('label', null, t('chime_test')), hourPick,
+                btn(t('chime_test_btn'), function () {
+                  return api('POST', '/api/v1/admin/devices/' + id + '/trigger', { action: 'chime', hour: +hourPick.value }).then(function () { flash(box, 'ok', t('al_tested')); });
+                })),
+              h('p', { class: 'muted' }, t('chime_test_help'))])]],
+        ['layout', 'screens', t('dv_tab_layout'), [
+          section('screens', t('dv_s_start'), t('calendar_mode_help'),
+            h('div', { class: 'row' }, select(c, 'layout.default_view', t('default_view'), views),
+              select(c, 'layout.calendar_mode', t('calendar_mode'), [['day', t('cal_mode_day')], ['3day', t('cal_mode_3day')], ['week', t('cal_mode_week')], ['month', t('cal_mode_month')]]),
+              input(c, 'layout.ambient_after_s', t('ambient_after'), { type: 'number', min: 15 }),
+              input(c, 'layout.home_after_s', t('home_after'), { type: 'number', min: 10 }))),
+          section('account', t('dv_s_people'), t('dv_s_people_h'), peopleSel)]]
+      ];
+
+      box.appendChild(head);
+      box.appendChild(tabset(tabs, state.devTab));
+      box.appendChild(h('div', { class: 'savebar' }, btn(t('save'), function () {
+        return api('PUT', '/api/v1/admin/devices/' + id, { name: name.name, config: c }).then(function () { flash(box, 'ok', t('saved')); });
+      }, 'pri')));
       box.scrollIntoView({ behavior: 'smooth' });
     });
   }
@@ -1060,10 +1154,18 @@
 
   VIEWS.chores = function () {
     return loadConfig().then(function (r) {
-      var cfg = r.config, list = h('div'), box = h('div'), open = null;
+      var cfg = r.config, box = h('div'), list = h('div', { class: 'chlist' }), editing = null, modal = null;
+      var saved = JSON.stringify(cfg.chores);
+      var filter = { q: '', who: 'all', kind: 'all', group: 'person' };
       page(t('nav_chores'), box);
       box.appendChild(h('p', { class: 'muted' }, t('chores_help2')));
 
+      function person(id) { return cfg.people.filter(function (p) { return p.id === id; })[0]; }
+      function dot(p, size) {
+        var el = h('span', { class: 'pdot' + (size ? ' big' : ''), title: p ? p.name : t('ch_whole_house') }, p ? p.name.slice(0, 1).toUpperCase() : '⌂');
+        el.style.background = p ? p.color : 'var(--mute)';
+        return el;
+      }
       function who(c) {
         var names = cfg.people.filter(function (p) { return c.person_ids.indexOf(p.id) >= 0; }).map(function (p) { return p.name; });
         return names.length ? names.join(', ') : t('ch_whole_house');
@@ -1104,30 +1206,139 @@
           once ? h('p', { class: 'muted' }, t('ch_once_help')) : null,
           h('div', { class: 'row tight' }, check(c, 'enabled', t('enabled'))));
       }
+
+      // The editor opens over the list so that nothing moves while a chore is being changed.
+      function closeModal() {
+        editing = null;
+        if (modal) { modal.remove(); modal = null; }
+        document.removeEventListener('keydown', onEsc);
+        draw();
+      }
+      function onEsc(e) { if (e.key === 'Escape') closeModal(); }
+      function paintModal() {
+        if (!modal || !editing) return;
+        var c = editing, body = modal.querySelector('.modal-b');
+        clear(body);
+        body.appendChild(editor(c));
+      }
+      function openEditor(c) {
+        editing = c;
+        if (!modal) {
+          modal = h('div', { class: 'modal-scrim', onclick: function (e) { if (e.target === modal) closeModal(); } },
+            h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
+              h('div', { class: 'modal-h' }, h('h3', null, t('ch_edit_h')), h('button', { class: 'tb', type: 'button', 'aria-label': t('ch_close'), onclick: closeModal }, icon('close'))),
+              h('div', { class: 'modal-b' }),
+              h('div', { class: 'modal-f' },
+                btn(t('delete'), function () { cfg.chores.splice(cfg.chores.indexOf(editing), 1); closeModal(); }, 'bad'),
+                btn(t('ch_dup'), function () {
+                  var copy = JSON.parse(JSON.stringify(editing));
+                  copy.id = 'c' + Math.random().toString(36).slice(2, 8); copy.title = editing.title + ' ' + t('ch_copy'); copy.since = '';
+                  cfg.chores.push(copy); editing = copy; paintModal(); draw();
+                }),
+                h('span', { class: 'grow' }),
+                btn(t('ch_done_edit'), closeModal, 'pri'))));
+          modal.addEventListener('input', updateDirty); modal.addEventListener('change', updateDirty);
+          document.body.appendChild(modal);
+          document.addEventListener('keydown', onEsc);
+        }
+        paintModal();
+        draw();
+      }
+
+      function matches(c) {
+        if (filter.q && (c.title || '').toLowerCase().indexOf(filter.q.toLowerCase()) < 0) return false;
+        if (filter.who === 'house' && c.person_ids.length) return false;
+        if (filter.who !== 'all' && filter.who !== 'house' && c.person_ids.indexOf(filter.who) < 0) return false;
+        if (filter.kind === 'repeat' && c.week_mode === 'once') return false;
+        if (filter.kind === 'once' && c.week_mode !== 'once') return false;
+        if (filter.kind === 'paused' && c.enabled) return false;
+        return true;
+      }
+      function byTime(a, b) {
+        var ta = a.time || '99:99', tb = b.time || '99:99';
+        return ta < tb ? -1 : ta > tb ? 1 : (a.title || '').localeCompare(b.title || '');
+      }
+      function row(c) {
+        var owners = c.person_ids.length ? c.person_ids.map(person).filter(Boolean) : [null];
+        return h('div', { class: 'chrow' + (c.enabled ? '' : ' off') + (c.week_mode === 'once' ? ' once' : '') + (editing === c ? ' on' : ''), tabindex: '0', role: 'button',
+          onclick: function () { openEditor(c); }, onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEditor(c); } } },
+          h('span', { class: 'chrow-i' }, icon(c.week_mode === 'once' ? 'clock' : 'repeat')),
+          h('div', { class: 'chrow-t' }, h('b', null, c.title || t('ch_untitled')), h('span', { class: 'muted' }, when(c))),
+          h('div', { class: 'chrow-w' }, owners.map(function (p) { return dot(p); })),
+          c.time ? h('span', { class: 'pill' }, icon('clock'), c.time) : h('span', { class: 'pill dim' }, '—'),
+          c.week_mode === 'once' ? h('span', { class: 'pill warn' }, t('ch_kind_once')) : null,
+          c.enabled ? null : h('span', { class: 'pill' }, icon('pause'), t('ch_paused')),
+          h('span', { class: 'chrow-e' }, icon('edit')));
+      }
+      function group(title, lead, items, add) {
+        return h('section', { class: 'chgroup' },
+          h('div', { class: 'chgroup-h' }, lead, h('b', null, title), h('span', { class: 'pill' }, String(items.length)), h('span', { class: 'grow' }), add),
+          items.length ? items.map(row) : h('p', { class: 'muted chgroup-empty' }, t('ch_group_empty')));
+      }
+      function blank(once, pid) {
+        var c = { id: 'c' + Math.random().toString(36).slice(2, 8), title: '', icon: 'tasks', person_ids: pid ? [pid] : [], days: [], week_mode: once ? 'once' : 'all', every_weeks: 2, start_date: once ? todayIso() : '', time: '', enabled: true, since: '' };
+        cfg.chores.push(c); openEditor(c);
+      }
+
       function draw() {
         clear(list);
+        var shown = cfg.chores.filter(matches);
+        count.textContent = t('ch_count', { n: shown.length }) + (shown.length !== cfg.chores.length ? ' / ' + cfg.chores.length : '');
         if (!cfg.chores.length) list.appendChild(h('div', { class: 'empty' }, t('chores_none')));
-        cfg.chores.forEach(function (c, i) {
-          var isOpen = open === c.id;
-          list.appendChild(h('div', { class: 'card chcard' + (c.enabled ? '' : ' off') + (c.week_mode === 'once' ? ' once' : '') },
-            h('div', { class: 'chcard-h' },
-              h('div', { class: 'chcard-t' },
-                h('b', null, c.title || t('ch_untitled')),
-                h('span', { class: 'muted' }, who(c) + ' · ' + when(c) + (c.time ? ' · ' + c.time : ''))),
-              h('div', { class: 'chcard-a' },
-                c.week_mode === 'once' ? h('span', { class: 'pill warn' }, t('ch_kind_once')) : null,
-                c.enabled ? null : h('span', { class: 'pill' }, t('ch_paused')),
-                btn(isOpen ? t('ch_close') : t('ch_edit'), function () { open = isOpen ? null : c.id; draw(); }),
-                btn(t('delete'), function () { cfg.chores.splice(i, 1); draw(); }, 'bad'))),
-            isOpen ? editor(c) : null));
+        else if (!shown.length) list.appendChild(h('div', { class: 'empty' }, t('ch_nomatch')));
+        else if (filter.group === 'person') {
+          cfg.people.forEach(function (p) {
+            if (filter.who !== 'all' && filter.who !== p.id) return;
+            var mine = shown.filter(function (c) { return c.person_ids.indexOf(p.id) >= 0; }).sort(byTime);
+            if (!mine.length && (filter.q || filter.who !== 'all' || filter.kind !== 'all')) return;
+            list.appendChild(group(p.name, dot(p, true), mine, btn(t('ch_add_for', { name: p.name }), function () { blank(false, p.id); })));
+          });
+          var house = shown.filter(function (c) { return !c.person_ids.length; }).sort(byTime);
+          if ((filter.who === 'all' || filter.who === 'house') && (house.length || (!filter.q && filter.who === 'all' && filter.kind === 'all')))
+            list.appendChild(group(t('ch_whole_house'), dot(null, true), house, btn(t('ch_add_house'), function () { blank(false, null); })));
+        } else {
+          list.appendChild(h('section', { class: 'chgroup' }, shown.slice().sort(byTime).map(row)));
+        }
+        if (modal) paintModal();
+        updateDirty();
+      }
+
+      var count = h('span', { class: 'muted chcount' });
+      var dirtyNote = h('span', { class: 'pill warn', hidden: true }, t('ch_unsaved'));
+      var saveBtn = btn(t('save'), function () {
+        cfg.chores = cfg.chores.filter(function (c) { return c.title.trim(); });
+        cfg.chores.forEach(function (c) {
+          c.title = c.title.trim();
+          if ((c.week_mode === 'once' || c.week_mode === 'every') && !c.start_date) c.start_date = todayIso();
         });
+        return saveConfig(cfg, box).then(function () { return VIEWS.chores(); });
+      }, 'pri');
+      function updateDirty() { dirtyNote.hidden = JSON.stringify(cfg.chores) === saved; }
+
+      var search = h('input', { type: 'search', placeholder: t('ch_search'), autocomplete: 'off', 'aria-label': t('ch_search') });
+      search.addEventListener('input', function () { filter.q = search.value.trim(); draw(); });
+      function chips(options, key, extra) {
+        var wrap = h('div', { class: 'fchips', role: 'group' });
+        options.forEach(function (o) {
+          wrap.appendChild(h('button', { type: 'button', class: 'fchip' + (filter[key] === o[0] ? ' on' : ''), 'aria-pressed': filter[key] === o[0] ? 'true' : 'false',
+            onclick: function () { filter[key] = o[0]; Array.prototype.forEach.call(wrap.children, function (b, i) { b.className = 'fchip' + (options[i][0] === o[0] ? ' on' : ''); b.setAttribute('aria-pressed', options[i][0] === o[0] ? 'true' : 'false'); }); draw(); } },
+            o[2] || null, o[1]));
+        });
+        return wrap;
       }
-      function blank(once) {
-        var c = { id: 'c' + Math.random().toString(36).slice(2, 8), title: '', icon: 'tasks', person_ids: [], days: [], week_mode: once ? 'once' : 'all', every_weeks: 2, start_date: once ? todayIso() : '', time: '', enabled: true };
-        cfg.chores.push(c); open = c.id; draw();
-      }
-      draw();
+      var whoChips = chips([['all', t('ch_f_everyone')]].concat(cfg.people.map(function (p) { return [p.id, p.name, dot(p)]; })).concat([['house', t('ch_whole_house'), dot(null)]]), 'who');
+      var kindChips = chips([['all', t('ch_f_all')], ['repeat', t('ch_f_repeat')], ['once', t('ch_f_once')], ['paused', t('ch_f_paused')]], 'kind');
+      var groupSeg = chips([['person', t('ch_group_person')], ['list', t('ch_group_list')]], 'group');
+
+      box.appendChild(h('div', { class: 'chbar' },
+        h('div', { class: 'chbar-r' }, h('div', { class: 'searchbox' }, icon('search'), search), count, h('span', { class: 'grow' }), dirtyNote,
+          btn(t('add_chore'), function () { blank(false, filter.who !== 'all' && filter.who !== 'house' ? filter.who : null); }), btn(t('ch_new_once'), function () { blank(true, null); }), saveBtn)));
+      box.appendChild(h('div', { class: 'chfilters' },
+        h('div', { class: 'chbar-r' }, h('span', { class: 'fl' }, t('ch_f_who')), whoChips),
+        h('div', { class: 'chbar-r' }, h('span', { class: 'fl' }, t('ch_f_show')), kindChips, h('span', { class: 'grow' }), h('span', { class: 'fl' }, t('ch_f_group')), groupSeg)));
       box.appendChild(list);
+      draw();
+
       var hist = h('div', { class: 'chhist' });
       function drawHistory(res) {
         clear(hist);
@@ -1136,24 +1347,14 @@
           hist.appendChild(h('div', { class: 'card chday' },
             h('div', { class: 'chday-h' }, h('b', null, dayLabel(d.day)), h('span', { class: 'pill ' + (!d.total ? '' : allDone ? 'ok' : d.done ? 'warn' : 'bad') }, d.total ? d.done + '/' + d.total : '—')),
             d.total ? h('ul', { class: 'chday-l' }, d.items.map(function (i) {
-              var person = cfg.people.filter(function (p) { return p.id === i.person_id; })[0];
+              var p = person(i.person_id);
               return h('li', { class: i.done ? 'ok' : 'bad' },
                 h('span', { class: 'chday-m' }, i.done ? '✓' : '✗'), ' ' + i.title,
-                h('span', { class: 'muted' }, (person ? ' · ' + person.name : '') + (i.time ? ' · ' + i.time : '') + (i.done_on ? ' · ' + t('ch_hist_done_on') + ' ' + dayLabel(i.done_on) : '')));
+                h('span', { class: 'muted' }, (p ? ' · ' + p.name : '') + (i.time ? ' · ' + i.time : '') + (i.done_on ? ' · ' + t('ch_hist_done_on') + ' ' + dayLabel(i.done_on) : '')));
             })) : h('p', { class: 'muted' }, t('ch_hist_none'))));
         });
       }
-      box.appendChild(h('div', { class: 'row tight' },
-        btn(t('add_chore'), function () { blank(false); }), btn(t('ch_new_once'), function () { blank(true); }),
-        btn(t('save'), function () {
-          cfg.chores = cfg.chores.filter(function (c) { return c.title.trim(); });
-          cfg.chores.forEach(function (c) {
-            c.title = c.title.trim();
-            if ((c.week_mode === 'once' || c.week_mode === 'every') && !c.start_date) c.start_date = todayIso();
-          });
-          return saveConfig(cfg, box).then(function () { return VIEWS.chores(); });
-        }, 'pri')));
-      box.appendChild(h('h3', null, t('ch_hist_h')));
+      box.appendChild(h('h3', { class: 'chhist-h' }, icon('clock'), t('ch_hist_h')));
       box.appendChild(h('p', { class: 'muted' }, t('ch_hist_help')));
       box.appendChild(hist);
       api('GET', '/api/v1/admin/chores/history?days=7').then(drawHistory, function () { /* the list above still works */ });

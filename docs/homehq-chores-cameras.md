@@ -31,8 +31,16 @@ shows the alert at full brightness, even at night. The alert offers **Hecho** (t
 - Nothing appears for a chore that is already ticked, and an overdue one-off chore does not keep ringing every day.
 - A frame that was busy (an alarm, the hourly show) or has just restarted still reminds within the next 5 minutes.
 - Per frame, under *Marcos > Sonido*: switch it on or off, the sound (including *Tarea*), the volume, how long it stays
-  (default 90 s), the snooze minutes (0 hides the button) and whether the chore is read aloud. There is a *Probar aviso de
+  (default 15 s), the snooze minutes (0 hides the button) and whether the chore is read aloud. There is a *Probar aviso de
   tarea* button, and the trigger API accepts `{"action": "chore"}` for the same test.
+
+### Managing many chores in the panel
+
+*Tareas* is built for long lists. Search by name, filter by person (or the whole house) and by kind (repeating, one-off,
+paused), and group the list by person or as a plain list sorted by time. Each chore is one row (kind, schedule, who, time);
+click it to edit it in a window, where it can also be duplicated (handy to give the same chore to another person) or
+deleted. Each person's group has an **Añadir para …** button. Changes are kept until *Guardar* is pressed; a note says so
+while there are unsaved changes.
 
 ### History
 
