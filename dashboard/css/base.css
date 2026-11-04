@@ -37,13 +37,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .label--light { color: rgba(255, 255, 255, .72); }
 .label--on { color: var(--c-ink); opacity: .8; }
 
-/* ---------------------------------------------------------------- stage (fixed 1280×800) */
+/* ---------------------------------------------------------------- stage (1280×800 baseline, expanded to fit the viewport) */
 .stage {
   position: absolute;
-  left: 50%; top: 50%;
+  left: 0; top: 0;
   width: 1280px; height: 800px;
-  margin: -400px 0 0 -640px;
-  transform-origin: 50% 50%;
+  margin: 0;
+  transform-origin: 0 0;
   background: var(--paper);
   overflow: hidden;
   display: grid;

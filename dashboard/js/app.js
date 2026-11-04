@@ -260,7 +260,7 @@
 
   // Stage-local coordinates for an element's center (stage may be scaled on desktop)
   App.centerOf = function (el) {
-    var stage = $('#stage').getBoundingClientRect(), r = el.getBoundingClientRect(), k = stage.width / 1280;
+    var surface = $('#stage'), stage = surface.getBoundingClientRect(), r = el.getBoundingClientRect(), k = stage.width / surface.offsetWidth;
     return { x: (r.left + r.width / 2 - stage.left) / k, y: (r.top + r.height / 2 - stage.top) / k };
   };
 
@@ -315,10 +315,17 @@
   document.addEventListener('pointerdown', function () { pinnedUntil = 0; }, true);
   document.addEventListener('pointerdown', function () { lastTouch = Date.now(); }, true);
 
-  // ------------------------------------------------------------ stage scaling (desktop preview only)
+  // ------------------------------------------------------------ stage scaling
+  // Keep the baseline's readable sizing, then expand the layout to the screen's
+  // aspect ratio. A uniform scale preserves text and image proportions on both
+  // 16:10 and 16:9 frames without leaving unused bars around the stage.
   function fit() {
     var s = Math.min(window.innerWidth / 1280, window.innerHeight / 800);
-    $('#stage').style.transform = Math.abs(s - 1) < 0.01 ? '' : 'scale(' + s + ')';
+    if (!(s > 0)) return;
+    var style = $('#stage').style;
+    style.width = (window.innerWidth / s) + 'px';
+    style.height = (window.innerHeight / s) + 'px';
+    style.transform = s === 1 ? '' : 'scale(' + s + ')';
   }
 
   // ------------------------------------------------------------ keyboard avoidance
