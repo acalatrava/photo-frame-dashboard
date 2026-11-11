@@ -127,7 +127,7 @@
   function onClick(e) {
     var t;
     if (e.target.closest('[data-sync]')) { App.backend.sync().then(paint, paint); }
-    else if (e.target.closest('[data-sleep]')) { App.display.sleep(cfg().display && cfg().display.screen_off !== 'never' ? cfg().display.screen_off : 'black'); }
+    else if (e.target.closest('[data-sleep]')) { App.display.sleepNow(); }
     else if (e.target.closest('[data-android]')) N.openSettings();
     else if (e.target.closest('[data-up-install]')) App.updates.install();
     else if (e.target.closest('[data-up-check]')) App.updates.check(true).then(paint, function () { App.toast(App.t('up_check_failed'), { icon: 'bolt', ms: 4000 }); });

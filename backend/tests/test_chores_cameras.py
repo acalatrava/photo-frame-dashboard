@@ -272,3 +272,15 @@ def test_old_chore_alert_length_and_tap_wake_defaults():
     assert kept.sounds.chore_alert.duration_s == 40
     d = DeviceConfig().display
     assert d.wake_on_tap is True and d.tap_sensitivity == "medium"
+
+
+def test_always_on_brightness_becomes_manual_that_never_sleeps():
+    from app.schemas.config import DeviceConfig
+    old = DeviceConfig.model_validate(migrate_device({"display": {"brightness_mode": "always_on", "brightness_max": 70}}))
+    assert old.display.brightness_mode == "manual" and old.display.screen_off == "never"
+    assert old.display.brightness_level == 70
+    manual = DeviceConfig.model_validate(migrate_device({"display": {"brightness_mode": "manual", "brightness_max": 55, "screen_off": "black"}}))
+    assert manual.display.brightness_level == 55 and manual.display.screen_off == "black"
+    fresh = DeviceConfig().display
+    assert fresh.rest_dim is False and fresh.rest_brightness == 10
+    assert DeviceConfig.model_validate({"photos": {"fit": "fill"}}).photos.fit == "fill"

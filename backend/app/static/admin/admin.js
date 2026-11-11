@@ -30,7 +30,7 @@
       dv_tab_general: 'General', dv_tab_screen: 'Pantalla', dv_tab_presence: 'Presencia', dv_tab_photos: 'Fotos', dv_tab_sound: 'Sonido y avisos', dv_tab_layout: 'Inicio y personas',
       dv_s_identity: 'Identidad', dv_s_identity_h: 'Cómo se llama este marco, dónde está y en qué idioma habla.',
       dv_s_brightness: 'Brillo', dv_s_brightness_h: 'Cuánta luz da la pantalla durante el día.',
-      dv_s_sleep: 'Reposo', dv_s_sleep_h: 'Cuándo y cómo se apaga la pantalla cuando nadie la usa.',
+      dv_s_sleep: 'Reposo', dv_s_sleep_h: 'Qué hace la pantalla cuando nadie la usa: seguir encendida (con menos brillo si quieres), quedarse negra o apagarse del todo.',
       dv_wake_tap: 'Encender con un golpecito en el marco', dv_tap_sens: 'Sensibilidad del golpecito',
       dv_tap_help: 'Con «Apagar pantalla» el panel no detecta toques. Si esto está activado, el marco escucha su acelerómetro y se enciende al darle un golpecito. Sirve sobre todo en marcos sin sensor de luz. Si se enciende solo por vibraciones, baja la sensibilidad.',
       dv_s_night: 'Modo noche', dv_s_night_h: 'Pantalla tenue con un reloj discreto durante la noche.',
@@ -117,8 +117,8 @@
       room: 'Estancia', language: 'Idioma', inherit: 'Heredar de general', timezone: 'Zona horaria', location: 'Ubicación (para el tiempo)',
       latitude: 'Latitud', longitude: 'Longitud', place_name: 'Nombre del lugar',
       display: 'Pantalla', presence: 'Presencia / actividad', photos_cfg: 'Fotos', layout: 'Pantalla principal',
-      brightness_mode: 'Brillo', automatic: 'Automático', manual: 'Manual', always_on: 'Siempre encendida',
-      brightness_min: 'Brillo mínimo (%)', brightness_max: 'Brillo máximo (%)', inactivity_timeout: 'Inactividad antes de apagar (s)',
+      brightness_mode: 'Modo de brillo', automatic: 'Automático (según la luz)', manual: 'Manual (un brillo fijo)', brightness_level: 'Brillo (%)', dv_bri_auto_help: 'La pantalla sube y baja sola según la luz de la habitación, siempre entre el mínimo y el máximo.', dv_bri_manual_help: 'La pantalla mantiene siempre este brillo, haya la luz que haya. De noche manda el brillo nocturno. Que la pantalla se apague o no se decide en Reposo.', dv_rest_dim: 'Bajar el brillo en reposo', dv_rest_level: 'Brillo en reposo (%)', dv_rest_help: 'La pantalla sigue encendida, pero con este brillo mientras no haya nadie. Vuelve al brillo normal al tocarla o al detectar a alguien.',
+      brightness_min: 'Brillo mínimo (%)', brightness_max: 'Brillo máximo (%)', inactivity_timeout: 'Inactividad antes del reposo (s)',
       screen_off: 'Al apagar', never_off: 'No apagar', black: 'Pantalla negra', off: 'Apagar pantalla',
       night_mode: 'Modo nocturno', night_start: 'Inicio noche', night_end: 'Fin noche', night_brightness: 'Brillo nocturno (%)',
       enabled: 'Activado', provider: 'Fuente', light_sensor: 'Sensor de luz', homeassistant: 'Home Assistant', combined: 'Combinada', none: 'Ninguna',
@@ -126,7 +126,7 @@
       ha_hold: 'Mantener presencia HA (s)', min_abs_lux: 'Cambio mínimo absoluto (lux)', min_rel_change: 'Cambio relativo mínimo',
       min_gap: 'Separación mínima entre eventos (s)', hold: 'Duración de la actividad (s)',
       album: 'Álbum', no_album: '(sin álbum)', interval: 'Intervalo (s)', order: 'Orden', chronological: 'Cronológico', random: 'Aleatorio',
-      fit: 'Ajuste', contain: 'Contener', cover: 'Cubrir', overlay: 'Leyenda sobre cada foto (cuándo y dónde se hizo)', widgets_h: 'Información sobre las fotos (marco en reposo)', widgets_help: 'Lo que se dibuja encima de las fotos cuando el marco está en reposo. Sin marcar, solo se ven las fotos.', wg_time: 'Hora', wg_date: 'Fecha', wg_weather: 'Tiempo', wg_calendar: 'Próximo evento', wg_tasks: 'Tareas pendientes', wg_people: 'Personas en casa', calendar_mode: 'Calendario: vista inicial', cal_mode_day: 'Día (por personas)', cal_mode_3day: 'Tres días', cal_mode_week: 'Semana', cal_mode_month: 'Mes', calendar_mode_help: 'Es la vista con la que se abre el calendario; en el marco se puede cambiar y vuelve a esta al pasar un rato.', cache_limit: 'Fotos en caché del marco',
+      fit: 'Ajuste', contain: 'Contener (entera, con bandas)', cover: 'Cubrir (recorta los bordes)', fill: 'Rellenar (estira, deforma)', overlay: 'Leyenda sobre cada foto (cuándo y dónde se hizo)', widgets_h: 'Información sobre las fotos (marco en reposo)', widgets_help: 'Lo que se dibuja encima de las fotos cuando el marco está en reposo. Sin marcar, solo se ven las fotos.', wg_time: 'Hora', wg_date: 'Fecha', wg_weather: 'Tiempo', wg_calendar: 'Próximo evento', wg_tasks: 'Tareas pendientes', wg_people: 'Personas en casa', calendar_mode: 'Calendario: vista inicial', cal_mode_day: 'Día (por personas)', cal_mode_3day: 'Tres días', cal_mode_week: 'Semana', cal_mode_month: 'Mes', calendar_mode_help: 'Es la vista con la que se abre el calendario; en el marco se puede cambiar y vuelve a esta al pasar un rato.', cache_limit: 'Fotos en caché del marco',
       default_view: 'Vista inicial', ambient_after: 'Pasar a fotos tras (s)', home_after: 'Volver a inicio tras (s)',
       albums: 'Álbumes', new_album: 'Nuevo álbum', create: 'Crear', rename: 'Renombrar', upload: 'Subir fotos',
       drop_here: 'Arrastra fotos aquí o pulsa para elegirlas (JPEG, PNG, HEIC, WEBP)', uploading: 'Subiendo', of: 'de', duplicates: 'duplicadas',
@@ -175,7 +175,7 @@
       dv_tab_general: 'General', dv_tab_screen: 'Screen', dv_tab_presence: 'Presence', dv_tab_photos: 'Photos', dv_tab_sound: 'Sound and alerts', dv_tab_layout: 'Home and people',
       dv_s_identity: 'Identity', dv_s_identity_h: 'What this frame is called, where it is and which language it speaks.',
       dv_s_brightness: 'Brightness', dv_s_brightness_h: 'How bright the screen is during the day.',
-      dv_s_sleep: 'Rest', dv_s_sleep_h: 'When and how the screen turns off when nobody is using it.',
+      dv_s_sleep: 'Rest', dv_s_sleep_h: 'What the screen does when nobody is using it: stay on (dimmer if you like), go black or turn fully off.',
       dv_wake_tap: 'Wake with a knock on the frame', dv_tap_sens: 'Knock sensitivity',
       dv_tap_help: 'With “Turn screen off” the panel does not detect touches. With this on, the frame listens to its accelerometer and wakes when you knock on it. It is meant for frames without a light sensor. If it wakes by itself from vibrations, lower the sensitivity.',
       dv_s_night: 'Night mode', dv_s_night_h: 'A dim screen with a discreet clock during the night.',
@@ -262,8 +262,8 @@
       room: 'Room', language: 'Language', inherit: 'Inherit from general', timezone: 'Time zone', location: 'Location (for weather)',
       latitude: 'Latitude', longitude: 'Longitude', place_name: 'Place name',
       display: 'Display', presence: 'Presence / activity', photos_cfg: 'Photos', layout: 'Main screen',
-      brightness_mode: 'Brightness', automatic: 'Automatic', manual: 'Manual', always_on: 'Always on',
-      brightness_min: 'Minimum brightness (%)', brightness_max: 'Maximum brightness (%)', inactivity_timeout: 'Inactivity before screen off (s)',
+      brightness_mode: 'Brightness mode', automatic: 'Automatic (follows the light)', manual: 'Manual (one fixed level)', brightness_level: 'Brightness (%)', dv_bri_auto_help: 'The screen rises and falls with the light in the room, always between the minimum and the maximum.', dv_bri_manual_help: 'The screen always keeps this brightness, whatever the light. At night the night brightness applies. Whether the screen turns off is decided under Rest.', dv_rest_dim: 'Lower the brightness at rest', dv_rest_level: 'Brightness at rest (%)', dv_rest_help: 'The screen stays on, but at this brightness while nobody is around. It returns to normal when touched or when somebody is detected.',
+      brightness_min: 'Minimum brightness (%)', brightness_max: 'Maximum brightness (%)', inactivity_timeout: 'Inactivity before rest (s)',
       screen_off: 'When off', never_off: 'Never turn off', black: 'Black screen', off: 'Screen off',
       night_mode: 'Night mode', night_start: 'Night starts', night_end: 'Night ends', night_brightness: 'Night brightness (%)',
       enabled: 'Enabled', provider: 'Source', light_sensor: 'Light sensor', homeassistant: 'Home Assistant', combined: 'Combined', none: 'None',
@@ -271,7 +271,7 @@
       ha_hold: 'Hold HA presence (s)', min_abs_lux: 'Minimum absolute change (lux)', min_rel_change: 'Minimum relative change',
       min_gap: 'Minimum gap between events (s)', hold: 'Activity duration (s)',
       album: 'Album', no_album: '(no album)', interval: 'Interval (s)', order: 'Order', chronological: 'Chronological', random: 'Random',
-      fit: 'Fit', contain: 'Contain', cover: 'Cover', overlay: 'Caption on each photo (when and where it was taken)', widgets_h: 'Information over the photos (idle frame)', widgets_help: 'What is drawn over the photos while the frame is idle. With none ticked, only the photos show.', wg_time: 'Time', wg_date: 'Date', wg_weather: 'Weather', wg_calendar: 'Next event', wg_tasks: 'Pending chores', wg_people: 'People at home', calendar_mode: 'Calendar: opening view', cal_mode_day: 'Day (by person)', cal_mode_3day: 'Three days', cal_mode_week: 'Week', cal_mode_month: 'Month', calendar_mode_help: 'The view the calendar opens with; it can be changed on the frame and returns to this one after a while.', cache_limit: 'Photos cached on the frame',
+      fit: 'Fit', contain: 'Contain (whole photo, with bars)', cover: 'Cover (crops the edges)', fill: 'Fill (stretches, distorts)', overlay: 'Caption on each photo (when and where it was taken)', widgets_h: 'Information over the photos (idle frame)', widgets_help: 'What is drawn over the photos while the frame is idle. With none ticked, only the photos show.', wg_time: 'Time', wg_date: 'Date', wg_weather: 'Weather', wg_calendar: 'Next event', wg_tasks: 'Pending chores', wg_people: 'People at home', calendar_mode: 'Calendar: opening view', cal_mode_day: 'Day (by person)', cal_mode_3day: 'Three days', cal_mode_week: 'Week', cal_mode_month: 'Month', calendar_mode_help: 'The view the calendar opens with; it can be changed on the frame and returns to this one after a while.', cache_limit: 'Photos cached on the frame',
       default_view: 'Start view', ambient_after: 'Go to photos after (s)', home_after: 'Back to home after (s)',
       albums: 'Albums', new_album: 'New album', create: 'Create', rename: 'Rename', upload: 'Upload photos',
       drop_here: 'Drop photos here or click to choose (JPEG, PNG, HEIC, WEBP)', uploading: 'Uploading', of: 'of', duplicates: 'duplicates',
@@ -791,12 +791,31 @@
           btn(t('command_update'), function () { return api('POST', '/api/v1/admin/devices/' + id + '/command', { type: 'update' }).then(function () { flash(box, 'ok', t('upd_cmd_sent')); }); }),
           btn(t('revoke'), function () { if (!confirm(t('revoke_confirm'))) return; return api('DELETE', '/api/v1/admin/devices/' + id).then(function () { go('devices'); }); }, 'bad')));
 
+      var modeSelect = select(c, 'display.brightness_mode', t('brightness_mode'), [['automatic', t('automatic')], ['manual', t('manual')]]);
+      var autoBox = h('div', { class: 'tapbox' }, h('div', { class: 'row' },
+        input(c, 'display.brightness_min', t('brightness_min'), { type: 'number', min: 1, max: 100 }),
+        input(c, 'display.brightness_max', t('brightness_max'), { type: 'number', min: 1, max: 100 })),
+        h('p', { class: 'muted' }, t('dv_bri_auto_help')));
+      var manualBox = h('div', { class: 'tapbox' }, h('div', { class: 'row' },
+        input(c, 'display.brightness_level', t('brightness_level'), { type: 'number', min: 1, max: 100 })),
+        h('p', { class: 'muted' }, t('dv_bri_manual_help')));
+      var restBox = h('div', { class: 'tapbox' }, h('div', { class: 'row' },
+        check(c, 'display.rest_dim', t('dv_rest_dim')),
+        input(c, 'display.rest_brightness', t('dv_rest_level'), { type: 'number', min: 1, max: 100 })),
+        h('p', { class: 'muted' }, t('dv_rest_help')));
       var offSelect = select(c, 'display.screen_off', t('screen_off'), [['never', t('never_off')], ['black', t('black')], ['off', t('off')]]);
       var tapBox = h('div', { class: 'tapbox' }, h('div', { class: 'row' }, check(c, 'display.wake_on_tap', t('dv_wake_tap')),
         select(c, 'display.tap_sensitivity', t('dv_tap_sens'), [['low', t('low')], ['medium', t('medium')], ['high', t('high')]])),
         h('p', { class: 'muted' }, t('dv_tap_help')));
-      tapBox.hidden = c.display.screen_off !== 'off';
-      offSelect.querySelector('select').addEventListener('change', function () { tapBox.hidden = c.display.screen_off !== 'off'; });
+      function paintDisplay() {
+        autoBox.hidden = c.display.brightness_mode !== 'automatic';
+        manualBox.hidden = c.display.brightness_mode !== 'manual';
+        restBox.hidden = c.display.screen_off !== 'never';
+        tapBox.hidden = c.display.screen_off !== 'off';
+      }
+      paintDisplay();
+      modeSelect.querySelector('select').addEventListener('change', paintDisplay);
+      offSelect.querySelector('select').addEventListener('change', paintDisplay);
 
       var tabs = [
         ['general', 'general', t('dv_tab_general'), [
@@ -805,13 +824,10 @@
               select(c, 'language', t('language'), [['inherit', t('inherit')], ['es-ES', 'Español (España)'], ['en', 'English']])))]],
         ['screen', 'devices', t('dv_tab_screen'), [
           section('sensor', t('dv_s_brightness'), t('dv_s_brightness_h'),
-            h('div', { class: 'row' },
-              select(c, 'display.brightness_mode', t('brightness_mode'), [['automatic', t('automatic')], ['manual', t('manual')], ['always_on', t('always_on')]]),
-              input(c, 'display.brightness_min', t('brightness_min'), { type: 'number', min: 1, max: 100 }),
-              input(c, 'display.brightness_max', t('brightness_max'), { type: 'number', min: 1, max: 100 }))),
+            [h('div', { class: 'row' }, modeSelect), autoBox, manualBox]),
           section('power', t('dv_s_sleep'), t('dv_s_sleep_h'),
             [h('div', { class: 'row' }, input(c, 'display.inactivity_timeout', t('inactivity_timeout'), { type: 'number', min: 10 }), offSelect),
-              tapBox]),
+              restBox, tapBox]),
           section('moon', t('dv_s_night'), t('dv_s_night_h'),
             [h('div', { class: 'row' }, check(c, 'display.night_mode', t('night_mode'))),
               h('div', { class: 'row' }, input(c, 'display.night_start', t('night_start'), { type: 'time' }), input(c, 'display.night_end', t('night_end'), { type: 'time' }),
@@ -835,7 +851,7 @@
             [h('div', { class: 'row' }, check(c, 'photos.enabled', t('enabled')), select(c, 'photos.album_id', t('album'), albumOpts, { nullable: true }),
               input(c, 'photos.interval_s', t('interval'), { type: 'number', min: 5 }),
               select(c, 'photos.order', t('order'), [['random', t('random')], ['chronological', t('chronological')]])),
-              h('div', { class: 'row' }, select(c, 'photos.fit', t('fit'), [['cover', t('cover')], ['contain', t('contain')]]),
+              h('div', { class: 'row' }, select(c, 'photos.fit', t('fit'), [['cover', t('cover')], ['contain', t('contain')], ['fill', t('fill')]]),
                 select(c, 'photos.transition', t('transition'), [['fade', t('tr_fade')], ['none', t('tr_none')]]),
                 input(c, 'photos.cache_limit', t('cache_limit'), { type: 'number', min: 10, max: 400 }))]),
           section('eye', t('dv_s_overlay'), t('dv_s_overlay_h'),

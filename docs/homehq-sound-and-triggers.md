@@ -23,7 +23,8 @@ was on; after that each one is yours to change:
   balloons at 10, sun at noon, rainbow at 14, sunset at 17, northern lights at 20, fireworks at 21, a galaxy at 23...).
   Each strike lights one bell on screen, sparkles and pulses the clock, and each hour has its own short phrase. Touching
   the screen throws sparkles (and pops balloons and bubbles, or launches a firework); the cross in the corner closes it.
-  When it ends the frame goes back to rest unless someone touched it. If somebody is using the frame, only the sound is
+  Without the strikes the show lasts 30 seconds. When it ends, a frame that was asleep (dark or dimmed) goes back to
+  sleep unless someone touched it; a frame that was lit stays as it was. If somebody is using the frame, only the sound is
   played. The scenes are drawn on a 640x400 canvas scaled up and only run during the show.
 
 *Simular la próxima hora* in the same section plays the next hour on that frame right away (sound, strikes and

@@ -48,6 +48,10 @@
       var p = ps[0];
       return '<div class="slide slide--fit"><img class="blurfill" src="' + src(p) + '" alt=""><img class="fitimg" src="' + src(p, true) + '" alt="">' + (o.captions ? caption(ps) : '') + '</div>';
     },
+    // Stretches the photo over the whole screen, whatever its shape.
+    fill: function (ps, o) {
+      return '<div class="slide slide--stretch"><img src="' + src(ps[0], true) + '" alt="">' + (o.captions ? caption(ps) : '') + '</div>';
+    },
     cover: function (ps, o) {
       var p = ps[0];
       if (p.o === 'p') {
@@ -112,7 +116,7 @@
     function sibling(pred) {
       return self.take(pred) || D.photos.filter(function (x) { return x !== first && pred(x); })[0];
     }
-    if (layout === 'auto') layout = pcfg().fit === 'contain' || first.o === 'p' ? 'contain' : 'cover';
+    if (layout === 'auto') layout = pcfg().fit === 'fill' ? 'fill' : pcfg().fit === 'contain' || first.o === 'p' ? 'contain' : 'cover';
     var ps = [first];
     if (layout === 'pair') {
       if (first.o !== 'p') { first = sibling(function (x) { return x.o === 'p'; }); ps = [first]; }

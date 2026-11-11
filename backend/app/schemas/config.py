@@ -314,11 +314,16 @@ class ShoppingConfig(Strict):
 
 
 class DisplayConfig(Strict):
-    brightness_mode: Literal["automatic", "manual", "always_on"] = "automatic"
+    # Automatic follows the light in the room between the minimum and the maximum; manual is one fixed level.
+    brightness_mode: Literal["automatic", "manual"] = "automatic"
     brightness_min: int = Field(15, ge=1, le=100)
     brightness_max: int = Field(100, ge=1, le=100)
+    brightness_level: int = Field(80, ge=1, le=100)
     inactivity_timeout: int = Field(60, ge=10, le=3600)
     screen_off: Literal["never", "black", "off"] = "black"
+    # With the screen set to stay on, it can still drop to this brightness while nobody is around.
+    rest_dim: bool = False
+    rest_brightness: int = Field(10, ge=1, le=100)
     night_mode: bool = True
     night_start: str = "22:00"
     night_end: str = "07:00"
@@ -369,7 +374,7 @@ class PhotosConfig(Strict):
     album_id: str | None = None
     interval_s: int = Field(30, ge=5, le=3600)
     order: Literal["chronological", "random"] = "random"
-    fit: Literal["contain", "cover"] = "cover"
+    fit: Literal["contain", "cover", "fill"] = "cover"
     # Caption on the photo itself (when and where it was taken).
     show_overlay: bool = True
     # Information drawn over the photos while the frame is idle.
@@ -676,6 +681,17 @@ def migrate_device(raw: dict) -> dict:
         alert["duration_s"] = 15
         sounds["chore_alert"] = alert
         raw["sounds"] = sounds
+    # "Always on" was a manual brightness that never sleeps: it is now those two settings. The fixed level of a manual
+    # brightness used to be the maximum.
+    d = dict(raw.get("display") or {})
+    if d:
+        mode = d.get("brightness_mode")
+        if mode in ("manual", "always_on") and "brightness_level" not in d:
+            d["brightness_level"] = d.get("brightness_max", 100)
+        if mode == "always_on":
+            d["brightness_mode"] = "manual"
+            d["screen_off"] = "never"
+        raw["display"] = d
     return raw
 
 

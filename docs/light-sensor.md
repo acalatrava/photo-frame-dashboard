@@ -32,6 +32,16 @@ Priority when deciding whether the screen may sleep: **real Home Assistant prese
 (inactivity timer, night mode) > manual**. A touch always wakes the screen, and the touch that wakes it is not
 passed to the UI. Options per frame (`screen_off`): `never`, `black`, `off`.
 
+### Brightness and rest
+
+- **Brightness mode** is `automatic` (follows the light between `brightness_min` and `brightness_max`) or `manual` (one
+  fixed `brightness_level`). The old `always_on` mode was a manual brightness that never sleeps, so a saved one becomes
+  `manual` plus `screen_off: never`, and a saved manual brightness keeps its old level (the former maximum).
+- At night, `night_brightness` replaces either mode.
+- With `screen_off: never` the screen can still dim: tick `rest_dim` and set `rest_brightness`. When nobody is around
+  (same rules as above) the brightness drops to the lower of the current level and `rest_brightness`; a touch, a person
+  detected or a wake brings it back. The *Dormir* command and the end of the hourly show use the same dimming.
+
 Measured on a real PF1007L (Android 6.0.1):
 
 | Mode | How | Result |

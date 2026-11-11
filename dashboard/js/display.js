@@ -4,10 +4,10 @@
 (function () {
   'use strict';
   var D = window.DATA, N = App.native;
-  var S = App.display = { screen: 'on', lastActive: Date.now(), lastLightActivity: 0, lastHaPresence: 0, lux: null, brightness: null };
+  var S = App.display = { screen: 'on', dimmed: false, lastActive: Date.now(), lastLightActivity: 0, lastHaPresence: 0, lux: null, brightness: null };
 
   function cfg() { return (App.backend.cfg && App.backend.cfg.device_config) || {}; }
-  function dsp() { return cfg().display || { brightness_mode: 'automatic', brightness_min: 15, brightness_max: 100, inactivity_timeout: 60, screen_off: 'black', night_mode: true, night_start: '22:00', night_end: '07:00', night_brightness: 5 }; }
+  function dsp() { return cfg().display || { brightness_mode: 'automatic', brightness_min: 15, brightness_max: 100, brightness_level: 80, rest_dim: false, rest_brightness: 10, inactivity_timeout: 60, screen_off: 'black', night_mode: true, night_start: '22:00', night_end: '07:00', night_brightness: 5 }; }
   function prs() { return cfg().presence || { enabled: true, provider: 'light_sensor', activity_hold_s: 45, ha_hold_seconds: 120 }; }
 
   function hm(s) { var p = (s || '00:00').split(':'); return (+p[0]) * 60 + (+p[1]); }
@@ -23,11 +23,23 @@
     var d = dsp();
     if (S.screen !== 'on') return 1;
     if (S.boosted) return Math.max(d.brightness_max, 60);
-    if (d.brightness_mode === 'always_on' || d.brightness_mode === 'manual') return App.isNight() && d.night_mode ? d.night_brightness : d.brightness_max;
-    if (App.isNight() && d.night_mode) return d.night_brightness;
-    var lux = S.lux == null ? 120 : S.lux;
-    var k = Math.max(0, Math.min(1, Math.log(lux + 1) / Math.log(400)));
-    return Math.round(d.brightness_min + (d.brightness_max - d.brightness_min) * k);
+    var b;
+    if (App.isNight() && d.night_mode) b = d.night_brightness;
+    else if (d.brightness_mode === 'manual') b = d.brightness_level != null ? d.brightness_level : d.brightness_max;
+    else {
+      var lux = S.lux == null ? 120 : S.lux;
+      var k = Math.max(0, Math.min(1, Math.log(lux + 1) / Math.log(400)));
+      b = Math.round(d.brightness_min + (d.brightness_max - d.brightness_min) * k);
+    }
+    // A screen that stays on while nobody is around may be turned down, never up.
+    if (S.dimmed && d.screen_off === 'never' && d.rest_dim) b = Math.min(b, d.rest_brightness);
+    return b;
+  }
+  // Resting with the screen still on: the lowered brightness lasts until somebody touches the frame or it wakes.
+  function setDim(on) {
+    if (S.dimmed === on) return;
+    S.dimmed = on;
+    lastSent = null; applyBrightness();
   }
   var lastSent = null;
   // An alert that has to be seen shows at full brightness, whatever the hour or the light in the room.
@@ -61,6 +73,7 @@
   }
   S.sleep = function (how) {
     if (S.screen !== 'on') return;
+    S.dimmed = false;
     how = how || dsp().screen_off;
     if (how === 'never') return;
     var done = how === 'off' ? N.sleep('off') : false;
@@ -92,6 +105,7 @@
   // The screen is lit first; the rest of the work follows once it is visible.
   S.wake = function (why) {
     S.lastActive = Date.now();
+    if (S.dimmed) setDim(false);
     if (S.screen === 'on') return;
     var was = S.screen;
     S.screen = 'on';
@@ -104,7 +118,12 @@
     App.emit('screen', 'on');
   };
 
-  S.sleepNow = function () { S.sleep(dsp().screen_off === 'never' ? 'black' : dsp().screen_off); };
+  // The frame goes to rest the way the settings say; a screen set to stay on dims if it can, and only otherwise goes dark.
+  S.sleepNow = function () {
+    var d = dsp();
+    if (d.screen_off === 'never' && d.rest_dim && S.screen === 'on') { setDim(true); return; }
+    S.sleep(d.screen_off === 'never' ? 'black' : d.screen_off);
+  };
 
   // ------------------------------------------------------------ presence inputs
   function usesLight() { var p = prs(); return p.enabled !== false && (p.provider === 'light_sensor' || p.provider === 'combined'); }
@@ -136,7 +155,7 @@
     if (!S._bt || now - S._bt > 2000) { S._bt = now; applyBrightness(); }
   });
 
-  document.addEventListener('pointerdown', function () { S.lastActive = S.lastTouch = Date.now(); }, true);
+  document.addEventListener('pointerdown', function () { S.lastActive = S.lastTouch = Date.now(); if (S.dimmed) setDim(false); }, true);
 
   // The touch that wakes the screen must not also press whatever is under the finger.
   document.addEventListener('click', function (e) {
@@ -144,15 +163,19 @@
   }, true);
 
   // ------------------------------------------------------------ sleep timer
-  App.on('second', function () {
-    if (S.screen !== 'on' || App.mode === 'day') return;
-    var d = dsp(), now = Date.now();
-    if (d.screen_off === 'never' || d.brightness_mode === 'always_on') return;
-    if (now - S.lastActive < d.inactivity_timeout * 1000) return;
+  function resting(d, now) {
+    if (now - S.lastActive < d.inactivity_timeout * 1000) return false;
     var p = prs();
-    if (usesHa() && (D.presence.ha_active === true || now - S.lastHaPresence < (p.ha_hold_seconds || 120) * 1000)) return;
-    if (usesLight() && now - S.lastLightActivity < (p.activity_hold_s || 45) * 1000) return;
-    S.sleep(d.screen_off);
+    if (usesHa() && (D.presence.ha_active === true || now - S.lastHaPresence < (p.ha_hold_seconds || 120) * 1000)) return false;
+    if (usesLight() && now - S.lastLightActivity < (p.activity_hold_s || 45) * 1000) return false;
+    return true;
+  }
+  App.on('second', function () {
+    if (S.screen !== 'on') return;
+    var d = dsp();
+    if (App.mode === 'day') return;
+    if (d.screen_off === 'never') { if (d.rest_dim && resting(d, Date.now())) setDim(true); return; }
+    if (resting(d, Date.now())) S.sleep(d.screen_off);
   });
 
   // ------------------------------------------------------------ configuration + remote commands

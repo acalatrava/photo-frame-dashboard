@@ -736,6 +736,8 @@
   // ------------------------------------------------------------ the show
   var M = App.magic = { active: null, scenes: SCENES };
   var DOTS = 12;
+  // Without the bell strikes there is no sound to time the show by, so it simply lasts this long.
+  var QUIET_SHOW_S = 30;
 
   function layer() { return $('#magic'); }
 
@@ -752,19 +754,20 @@
     el.classList.remove('is-open');
     setTimeout(function () { if (!M.active) el.innerHTML = ''; }, quick ? 50 : 900);
     if (App.mode === 'ambient' && App.display.screen === 'on') App.emit('screen', 'on');
-    if (natural && a.wasResting && !a.touched && (App.display.lastTouch || 0) < a.started) App.display.sleepNow();
+    if (natural && a.wasAsleep && !a.touched && (App.display.lastTouch || 0) < a.started) App.display.sleepNow();
   }
   M.stop = function () { stop(true); };
 
   // o: { hour, count (strikes), lead (s before the first strike), volume, bell (handle of the sound that opened the hour) }
   M.start = function (o) {
     stop(true);
-    var wasResting = App.display.screen !== 'on' || App.mode !== 'day';
-    var a = M.active = { started: Date.now(), wasResting: wasResting, touched: false, bell: o.bell, raf: 0 };
+    // Only a frame that was asleep (dark or dimmed) goes back to sleep afterwards; one that was lit stays as it was.
+    var wasAsleep = App.display.screen !== 'on' || App.display.dimmed;
+    var a = M.active = { started: Date.now(), wasAsleep: wasAsleep, touched: false, bell: o.bell, raf: 0 };
     App.display.wake('alert');
     App.resetIdle();
     var count = o.count || 0, hour = o.hour;
-    var total = o.lead + (count ? (count - 1) * App.audio.STRIKE_GAP + App.audio.STRIKE_TAIL : 6);
+    var total = count ? o.lead + (count - 1) * App.audio.STRIKE_GAP + App.audio.STRIKE_TAIL : Math.max(QUIET_SHOW_S, o.lead + 6);
     var el = layer(), dots = '';
     for (var i = 0; i < Math.min(count, DOTS); i++) dots += '<i></i>';
     el.innerHTML = '<canvas class="mg-cv" width="' + W + '" height="' + H + '"></canvas><div class="mg-flash"></div>' +
