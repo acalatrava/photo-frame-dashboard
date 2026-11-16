@@ -25,6 +25,15 @@
       '<span class="ch-tx"><b>' + App.esc(i.title) + '</b>' + (note ? '<small' + (i.done ? '' : ' class="ch-late"') + '>' + App.esc(note) + '</small>' : '') + '</span></div>';
   }
 
+  // The small line under a task: its time, or that it is a one-off or a mandatory one.
+  function tag(i) {
+    var parts = [];
+    if (i.time) parts.push(App.esc(i.time));
+    else if (i.once) parts.push(App.t('ch_once'));
+    if (i.mandatory) parts.push(App.t('ch_mandatory'));
+    return parts.length ? '<small>' + parts.join(' · ') + '</small>' : '';
+  }
+
   function column(g, past) {
     var p = g.id ? App.person(g.id) : D.family;
     var done = g.items.filter(function (i) { return i.done; }).length, all = done === g.items.length;
@@ -36,7 +45,7 @@
         return '<button class="ch-item' + (i.done ? ' is-done' : '') + '" data-chore="' + App.esc(i.id) + '" data-person="' + App.esc(i.person) + '">' +
           '<span class="ch-ic">' + App.icon(i.done ? 'check' : i.icon, 34) + '</span>' +
           '<span class="ch-tx"><b>' + App.esc(i.title) + '</b>' +
-          (i.overdue ? '<small class="ch-late">' + App.t('ch_overdue') + '</small>' : i.time ? '<small>' + App.esc(i.time) + '</small>' : i.once ? '<small>' + App.t('ch_once') + '</small>' : '') + '</span></button>';
+          (i.overdue ? '<small class="ch-late">' + App.t('ch_overdue') + '</small>' : tag(i)) + '</span></button>';
       }).join('') + (all ? '<div class="ch-all serif">' + App.t('ch_all_done') + '</div>' : '') + '</div></section>';
   }
 

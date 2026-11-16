@@ -200,6 +200,10 @@ class Chore(Strict):
     # First day the chore existed (AAAA-MM-DD). The history does not count days before it as missed. The server
     # fills it in when a chore is created; chores saved earlier have none and are counted for the whole history.
     since: str = ""
+    # A mandatory chore that is not ticked on its day comes back the next day, and the next, until somebody ticks it.
+    # `mandatory_since` is the day it became mandatory: earlier days never carry over. The server fills it in.
+    mandatory: bool = False
+    mandatory_since: str = ""
 
     @field_validator("id")
     @classmethod
@@ -215,7 +219,7 @@ class Chore(Strict):
             raise ValueError("icono desconocido")
         return v
 
-    @field_validator("start_date", "since")
+    @field_validator("start_date", "since", "mandatory_since")
     @classmethod
     def _start(cls, v: str) -> str:
         if v:

@@ -43,6 +43,11 @@ public class TapDetectorTest {
   public static void main(String[] args) {
     {
       TapDetector d = fresh("medium"); long[] c = {0};
+      check(rest(d, c, 60000, 0.04) == 0, "a wall-mounted frame's small resting noise does not wake it");
+      check(knock(d, c, 0.12) == 1, "a gentle knock wakes a stationary frame without shaking it");
+    }
+    {
+      TapDetector d = fresh("medium"); long[] c = {0};
       rest(d, c, 4000, 0.04);
       check(knock(d, c, 1.5) == 1, "a firm knock on a still frame is one tap");
       check(rest(d, c, 3000, 0.04) == 0, "and the quiet afterwards is not");

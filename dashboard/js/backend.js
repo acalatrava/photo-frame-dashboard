@@ -162,7 +162,7 @@
     c = c || { day: '', items: [] };
     D.chores = {
       day: c.day, configured: c.configured || 0,
-      items: (c.items || []).map(function (i) { return { id: i.id, title: i.title, icon: i.icon || 'tasks', person: i.person_id || '', time: i.time || '', done: !!i.done, once: !!i.once, overdue: !!i.overdue }; })
+      items: (c.items || []).map(function (i) { return { id: i.id, title: i.title, icon: i.icon || 'tasks', person: i.person_id || '', time: i.time || '', done: !!i.done, once: !!i.once, overdue: !!i.overdue, mandatory: !!i.mandatory }; })
     };
     (cqueue()).forEach(applyChoreOp);
   }
@@ -277,7 +277,8 @@
     status.online = B.online;
     if (App.display) status.screen = App.display.screen;
     status.ua = (navigator.userAgent.match(/Chrome\/[\d.]+/) || [''])[0];
-    if (App.perf) status.perf = App.perf.report();
+    if (App.perf) status.perf = Object.assign(App.perf.report(), App.health ? App.health.report() : {});
+    if (App.display) status.brightness_js = App.display.brightness;
     var version = '';
     try { version = N && N.getVersion ? N.getVersion() : ''; } catch (e) { version = ''; }
     return B.request('POST', '/api/v1/device/heartbeat', { app_version: version || null, status: status }).then(function (r) {

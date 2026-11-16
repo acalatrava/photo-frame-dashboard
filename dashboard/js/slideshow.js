@@ -86,7 +86,16 @@
     all.push(this);
   };
   var all = [];
-  var FADE_MS = 1400;
+  var FADE_MS = 1400, HISTORY_MAX = 20;
+
+  // Photos only change where somebody can see them: not behind a dark screen, under the hourly show, or in a slideshow
+  // that the current mode has covered (the tile on Today while the clock over the photos is up, and the other way round).
+  function visible(show) {
+    if (App.display && App.display.screen !== 'on') return false;
+    if (App.magic && App.magic.active) return false;
+    var covered = show.el.closest && show.el.closest('#ambient');
+    return covered ? App.mode === 'ambient' : App.mode === 'day';
+  }
   var S = App.Slideshow.prototype;
 
   S.interval = function () { return this.o.interval || (pcfg().interval_s || 30) * 1000; };
@@ -170,6 +179,7 @@
     var s = this.pick();
     if (!s) return;
     if (this.current) this.history.push(this.current);
+    if (this.history.length > HISTORY_MAX) this.history.shift();
     this.render(s);
     this.restart();
   };
@@ -182,7 +192,7 @@
   S.restart = function () {
     var self = this;
     clearInterval(this.timer);
-    this.timer = setInterval(function () { self.next(); }, this.interval());
+    this.timer = setInterval(function () { if (visible(self)) self.next(); }, this.interval());
   };
   // The photo set changed (new data from the backend): refresh at once if what is on screen is stale.
   S.sync = function () {

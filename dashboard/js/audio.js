@@ -12,8 +12,19 @@
     if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
     return ctx;
   }
+  // A running audio context keeps a thread busy rendering silence, which a small tablet feels all day. It is put to
+  // sleep a little after the last sound and wakes up with the next one.
+  var awakeUntil = 0, idleTimer = 0;
+  function keepAwake(seconds) {
+    awakeUntil = Math.max(awakeUntil, Date.now() + seconds * 1000 + 15000);
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      if (Date.now() < awakeUntil) { keepAwake(0); return; }
+      if (ctx && ctx.state === 'running' && ctx.suspend) { try { ctx.suspend(); } catch (e) { /* stays on */ } }
+    }, awakeUntil - Date.now() + 500);
+  }
   // Browsers (not the kiosk) only allow sound after a touch.
-  document.addEventListener('pointerdown', function () { context(); }, true);
+  document.addEventListener('pointerdown', function () { if (!ctx) { context(); keepAwake(0); } }, true);
 
   var BELL = [[1, 1], [2.4, 0.55], [4.1, 0.28], [6.2, 0.12]];
   var SOFT = [[1, 1], [2, 0.25]];
@@ -48,8 +59,9 @@
   };
   var LENGTH = { chime: 5, bell: 4.7, soft: 2.2, beep: 0.8, melody: 3.2, task: 3.3 };
 
+  // Returns the moment (on the audio clock) the last partial dies away.
   function voice(c, out, v, t0) {
-    var f = v[0], start = t0 + v[1], len = v[2], gain = v[3], parts = v[4], wave = v[5] || 'sine';
+    var f = v[0], start = t0 + v[1], len = v[2], gain = v[3], parts = v[4], wave = v[5] || 'sine', last = start;
     parts.forEach(function (p) {
       var o = c.createOscillator(), g = c.createGain();
       o.type = wave;
@@ -60,7 +72,9 @@
       g.gain.exponentialRampToValueAtTime(0.0001, end);
       o.connect(g); g.connect(out);
       o.start(start); o.stop(end + 0.05);
+      last = Math.max(last, end + 0.05);
     });
+    return last;
   }
 
   // Plays a named sound at a volume from 1 to 100 and returns a handle whose stop() fades it out.
@@ -70,8 +84,12 @@
     var out = c.createGain();
     out.gain.value = Math.max(0.02, Math.min(1, (volume == null ? 70 : volume) / 100));
     out.connect(c.destination);
-    var t0 = c.currentTime + 0.05;
-    SOUNDS[name]().forEach(function (v) { voice(c, out, v, t0); });
+    var t0 = c.currentTime + 0.05, ends = t0;
+    SOUNDS[name]().forEach(function (v) { ends = Math.max(ends, voice(c, out, v, t0)); });
+    // Nothing is left to hear once the last partial has ended, so the node leaves the graph by itself.
+    var secs = ends - c.currentTime;
+    keepAwake(secs);
+    setTimeout(function () { try { out.disconnect(); } catch (e) { /* already gone */ } }, secs * 1000 + 600);
     return {
       seconds: LENGTH[name],
       stop: function () {
@@ -144,6 +162,7 @@
     var total = (opts.delay || 0) + Math.max(0, count - 1) * STRIKE_GAP + STRIKE_TAIL;
     if (!c || count < 1) return { stop: function () {}, seconds: 0 };
     var out = c.createGain(), dry = c.createGain(), wet = c.createGain(), send = roomSend(c, wet);
+    keepAwake(total);
     out.gain.value = Math.max(0.02, Math.min(1, (opts.volume == null ? 70 : opts.volume) / 100));
     dry.gain.value = 0.9; wet.gain.value = 0.22;
     out.connect(dry); out.connect(send);
@@ -163,11 +182,18 @@
     function announce(i, ms) { timers.push(setTimeout(function () { if (!done) opts.onStrike(i); }, ms)); }
     var pump = setInterval(schedule, 400);
     schedule();
+    // The room's echoes feed back on themselves, so every node is taken out of the graph once the bell has rung out;
+    // left connected they would keep being processed for as long as the page lives.
+    function release() {
+      [out, dry, wet, send].forEach(function (n) { try { n.disconnect(); } catch (e) { /* already gone */ } });
+    }
+    var gone = setTimeout(release, (total + 3) * 1000);
     return {
       seconds: total,
       stop: function () {
-        done = true; clearInterval(pump); timers.forEach(clearTimeout);
-        try { out.gain.setTargetAtTime(0.0001, c.currentTime, 0.12); setTimeout(function () { out.disconnect(); }, 900); } catch (e) { /* already gone */ }
+        done = true; clearInterval(pump); timers.forEach(clearTimeout); clearTimeout(gone);
+        try { out.gain.setTargetAtTime(0.0001, c.currentTime, 0.12); } catch (e) { /* already gone */ }
+        setTimeout(release, 1200);
       }
     };
   }

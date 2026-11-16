@@ -55,7 +55,8 @@
     S.brightness = b;
     N.setBrightness(b);
   }
-  App.on('minute', applyBrightness);
+  // Sent again every minute: a request that was lost on the way (or undone by Android) must not outlast it.
+  App.on('minute', function () { lastSent = null; applyBrightness(); });
 
   // ------------------------------------------------------------ black-out / sleep / wake
   function overlay() {
@@ -176,6 +177,15 @@
     if (App.mode === 'day') return;
     if (d.screen_off === 'never') { if (d.rest_dim && resting(d, Date.now())) setDim(true); return; }
     if (resting(d, Date.now())) S.sleep(d.screen_off);
+  });
+
+  // A page that reloads while the shell has the screen really off must not believe it is lit: it could never be woken.
+  App.on('ready', function () {
+    if (N.screenState() !== 'off') return;
+    S.screen = 'off';
+    overlay().classList.add('is-on');
+    lastSent = null; applyBrightness();
+    App.emit('screen', 'off');
   });
 
   // ------------------------------------------------------------ configuration + remote commands

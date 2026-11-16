@@ -72,6 +72,13 @@ listener only runs while the screen is really off, so it costs nothing the rest 
 
 The partial wake lock draws a little more power than a normal sleeping tablet; a wall frame is on mains power.
 
+### Keeping brightness and speed healthy over days
+
+- The frame re-sends the wanted brightness every minute, and the app re-applies it when it returns to the foreground. After a real screen-off the window brightness is nudged by 3 % and put back, because Android only rewrites the backlight when the requested level changes.
+- The heartbeat now carries `brightness_want` (what the app asks for), `brightness_js` (what the page thinks), `backlight_raw` (the sysfs value, when readable), plus `heap_mb`, `dom_nodes` and `page_age_s`. The frame panel shows them under the title, so a frame stuck dim can be told apart from one that only claims to be bright.
+- Hidden slideshows no longer advance, the photo history is capped, audio nodes are released after each sound and the audio context is suspended when idle.
+- Once a night (03:00-04:59), if the page has been open for more than 6 hours and nobody has touched it for 10 minutes, the page reloads itself.
+
 ## Calibration
 
 1. Admin panel > *Sensor de luz*: the live graph shows lux, baseline and activity for the selected frame (samples are

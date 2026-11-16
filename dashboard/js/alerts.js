@@ -144,7 +144,7 @@
     if (!c.enabled || D.day !== ymd(n) || A.active || App.magic.active) return;
     var nowMin = n.getHours() * 60 + n.getMinutes(), due = {};
     D.items.forEach(function (i) {
-      if (i.done || i.overdue || !/^\d\d:\d\d$/.test(i.time || '')) return;
+      if (i.done || (i.overdue && !i.mandatory) || !/^\d\d:\d\d$/.test(i.time || '')) return;
       var age = nowMin - hm(i.time);
       if (age >= 0 && age < CHORE_GRACE && !fired['k ' + D.day + ' ' + i.id + ' ' + i.person + ' ' + i.time]) (due[i.time] = due[i.time] || []).push(i);
     });

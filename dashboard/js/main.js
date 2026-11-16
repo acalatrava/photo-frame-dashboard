@@ -16,6 +16,7 @@ import './magic.js';
 import './alerts.js';
 import './updates.js';
 import './system.js';
+import './health.js';
 import './slideshow.js';
 import './views/home.js';
 import './views/calendar.js';

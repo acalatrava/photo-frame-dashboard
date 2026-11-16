@@ -27,6 +27,7 @@
       chime_sound: 'Qué suena', chime_strikes: 'Campanadas de la hora (se pueden usar sin el sonido anterior)', chime_scene: 'Animación de la hora: enciende el marco en reposo, una distinta cada hora (se puede usar sin sonido)', chime_hour_h: 'Campanadas y animación', chime_next: 'Simular la próxima hora', chime_test: 'o probar la de las…', chime_test_btn: 'Probar', chime_test_help: 'La simulación reproduce todo (sonido, campanadas y animación) en este marco aunque las opciones estén desactivadas.', chime_quiet: 'No molestar (silencio en este tramo)', quiet_start: 'Desde', quiet_end: 'Hasta', test_alert: 'Probar sonido y voz', test_msg: 'Prueba del marco',
       chore_alert_h: 'Aviso de tareas con hora', chore_alert_on: 'Avisar a pantalla completa cuando llega la hora de una tarea', chore_alert_secs: 'Se cierra solo a los (s)', chore_alert_snooze: 'Posponer (min, 0 = sin botón)', chore_alert_speak: 'Leer la tarea en voz alta', chore_alert_test: 'Probar aviso de tarea', snd_task: 'Tarea (sonido especial)',
       ch_hist_h: 'Últimos días', ch_hist_help: 'Qué tocaba cada día y si se hizo. Se guarda el historial de los últimos meses; el marco enseña la última semana.', ch_hist_none: 'Ese día no había tareas.', ch_hist_done_on: 'hecha el',
+      dv_health: 'Estado del marco', dv_h_tasks: 'tareas largas (10 min)', dv_h_longest: 'la más larga', dv_h_heap: 'memoria JS', dv_h_dom: 'elementos', dv_h_age: 'página abierta', dv_h_bri: 'brillo pedido / aplicado / luz', dv_h_hours: 'h',
       dv_tab_general: 'General', dv_tab_screen: 'Pantalla', dv_tab_presence: 'Presencia', dv_tab_photos: 'Fotos', dv_tab_sound: 'Sonido y avisos', dv_tab_layout: 'Inicio y personas',
       dv_s_identity: 'Identidad', dv_s_identity_h: 'Cómo se llama este marco, dónde está y en qué idioma habla.',
       dv_s_brightness: 'Brillo', dv_s_brightness_h: 'Cuánta luz da la pantalla durante el día.',
@@ -41,7 +42,7 @@
       dv_s_volume: 'Volumen', dv_s_chorealert_h: 'Cuando llega la hora de una tarea, el marco se enciende y la muestra a pantalla completa.',
       dv_s_chime: 'Campanadas y alerta horaria', dv_s_chime_h: 'Sonido a las horas, campanadas y la animación de cada hora. Cada parte se activa por separado.',
       dv_s_start: 'Pantalla de inicio', dv_s_people: 'Personas en este marco', dv_s_people_h: 'Las personas marcadas son las que se muestran en este marco; sin marcar, aparecen todas.',
-      ch_search: 'Buscar tarea…', ch_count: '{n} tareas', ch_nomatch: 'Ninguna tarea coincide con el filtro.', ch_f_who: 'De quién', ch_f_everyone: 'Todos', ch_f_show: 'Mostrar', ch_f_all: 'Todas', ch_f_repeat: 'Repetitivas', ch_f_once: 'Una vez', ch_f_paused: 'En pausa', ch_f_group: 'Agrupar', ch_group_person: 'Por persona', ch_group_list: 'Lista',
+      ch_search: 'Buscar tarea…', ch_count: '{n} tareas', ch_nomatch: 'Ninguna tarea coincide con el filtro.', ch_f_who: 'De quién', ch_f_everyone: 'Todos', ch_f_show: 'Mostrar', ch_f_all: 'Todas', ch_f_repeat: 'Repetitivas', ch_f_once: 'Una vez', ch_f_paused: 'En pausa', ch_f_mandatory: 'Obligatorias', ch_mandatory: 'Tarea obligatoria', ch_mandatory_tag: 'Obligatoria', ch_mandatory_help: 'Si no se hace el día que toca, vuelve a aparecer al día siguiente, y al otro, hasta que alguien la marque. Después sigue su calendario normal.', ch_f_group: 'Agrupar', ch_group_person: 'Por persona', ch_group_list: 'Lista',
       ch_group_empty: 'Sin tareas.', ch_add_for: 'Añadir para {name}', ch_add_house: 'Añadir tarea de la casa', ch_dup: 'Duplicar', ch_copy: '(copia)', ch_done_edit: 'Listo', ch_edit_h: 'Editar tarea', ch_unsaved: 'Cambios sin guardar',
       ch_kind_repeat: 'Se repite', ch_kind_once: 'Una sola vez', ch_new_once: 'Nueva tarea de una vez', ch_edit: 'Editar', ch_close: 'Cerrar', ch_untitled: 'Tarea sin título',
       ch_what: '¿Qué hay que hacer?', ch_who: '¿Quién la hace?', ch_who_help: 'Cada persona marcada tiene su propia casilla. Sin marcar a nadie es una tarea de toda la casa (una sola casilla).',
@@ -172,6 +173,7 @@
       chime_sound: 'What plays', chime_strikes: 'Bell strikes for the hour (can be used without the sound above)', chime_scene: 'Hourly animation: wakes a resting frame, a different one each hour (can be used without sound)', chime_hour_h: 'Strikes and animation', chime_next: 'Simulate the next hour', chime_test: 'or test the one for…', chime_test_btn: 'Test', chime_test_help: 'The simulation plays everything (sound, strikes and animation) on this frame even if the options are off.', chime_quiet: 'Do not disturb (silent in this window)', quiet_start: 'From', quiet_end: 'Until', test_alert: 'Test sound and voice', test_msg: 'Frame test',
       chore_alert_h: 'Alert for chores with a time', chore_alert_on: 'Take over the screen when the time of a chore comes', chore_alert_secs: 'Closes by itself after (s)', chore_alert_snooze: 'Snooze (min, 0 = no button)', chore_alert_speak: 'Read the chore aloud', chore_alert_test: 'Test chore alert', snd_task: 'Chore (special sound)',
       ch_hist_h: 'Last days', ch_hist_help: 'What was due each day and whether it was done. The history is kept for months; the frame shows the last week.', ch_hist_none: 'There were no chores that day.', ch_hist_done_on: 'done on',
+      dv_health: 'Frame health', dv_h_tasks: 'long tasks (10 min)', dv_h_longest: 'longest', dv_h_heap: 'JS memory', dv_h_dom: 'elements', dv_h_age: 'page open', dv_h_bri: 'brightness asked / applied / light', dv_h_hours: 'h',
       dv_tab_general: 'General', dv_tab_screen: 'Screen', dv_tab_presence: 'Presence', dv_tab_photos: 'Photos', dv_tab_sound: 'Sound and alerts', dv_tab_layout: 'Home and people',
       dv_s_identity: 'Identity', dv_s_identity_h: 'What this frame is called, where it is and which language it speaks.',
       dv_s_brightness: 'Brightness', dv_s_brightness_h: 'How bright the screen is during the day.',
@@ -186,7 +188,7 @@
       dv_s_volume: 'Volume', dv_s_chorealert_h: 'When the time of a chore comes, the frame wakes up and shows it full screen.',
       dv_s_chime: 'Chime and hourly alert', dv_s_chime_h: 'Sound on the hour, bell strikes and the animation of each hour. Each part can be switched on its own.',
       dv_s_start: 'Home screen', dv_s_people: 'People on this frame', dv_s_people_h: 'The people ticked are shown on this frame; with none ticked, everybody is.',
-      ch_search: 'Search chores…', ch_count: '{n} chores', ch_nomatch: 'No chore matches the filter.', ch_f_who: 'Whose', ch_f_everyone: 'Everyone', ch_f_show: 'Show', ch_f_all: 'All', ch_f_repeat: 'Repeating', ch_f_once: 'One-off', ch_f_paused: 'Paused', ch_f_group: 'Group', ch_group_person: 'By person', ch_group_list: 'List',
+      ch_search: 'Search chores…', ch_count: '{n} chores', ch_nomatch: 'No chore matches the filter.', ch_f_who: 'Whose', ch_f_everyone: 'Everyone', ch_f_show: 'Show', ch_f_all: 'All', ch_f_repeat: 'Repeating', ch_f_once: 'One-off', ch_f_paused: 'Paused', ch_f_mandatory: 'Mandatory', ch_mandatory: 'Mandatory chore', ch_mandatory_tag: 'Mandatory', ch_mandatory_help: 'If it is not done on its day it shows again the next day, and the next, until somebody ticks it. Then it goes back to its normal schedule.', ch_f_group: 'Group', ch_group_person: 'By person', ch_group_list: 'List',
       ch_group_empty: 'No chores.', ch_add_for: 'Add for {name}', ch_add_house: 'Add a household chore', ch_dup: 'Duplicate', ch_copy: '(copy)', ch_done_edit: 'Done', ch_edit_h: 'Edit chore', ch_unsaved: 'Unsaved changes',
       ch_kind_repeat: 'Repeats', ch_kind_once: 'One time only', ch_new_once: 'New one-off task', ch_edit: 'Edit', ch_close: 'Close', ch_untitled: 'Untitled chore',
       ch_what: 'What needs doing?', ch_who: 'Who does it?', ch_who_help: 'Every selected person gets their own checkbox. With nobody selected it is a household chore (one checkbox).',
@@ -782,10 +784,22 @@
       }
       var soundOptions = [['task', t('snd_task')], ['chime', t('snd_chime')], ['bell', t('snd_bell')], ['soft', t('snd_soft')], ['beep', t('snd_beep')], ['melody', t('snd_melody')], ['none', t('al_sound_none')]];
 
+      // What the frame reports about itself, so a slow frame can be told apart from a healthy one.
+      function healthText(st) {
+        st = st || {};
+        var p = st.perf || {}, parts = [];
+        if (p.long_tasks_10m != null) parts.push(p.long_tasks_10m + ' ' + t('dv_h_tasks'), t('dv_h_longest') + ' ' + p.longest_ms + ' ms');
+        if (p.heap_mb != null) parts.push(t('dv_h_heap') + ' ' + p.heap_mb + ' MB');
+        if (p.dom_nodes != null) parts.push(p.dom_nodes + ' ' + t('dv_h_dom'));
+        if (p.page_age_s != null) parts.push(t('dv_h_age') + ' ' + (p.page_age_s / 3600).toFixed(1) + ' ' + t('dv_h_hours'));
+        if (st.brightness_want != null) parts.push(t('dv_h_bri') + ' ' + st.brightness_want + '% / ' + (st.brightness_js == null ? '–' : st.brightness_js + '%') + (st.backlight_raw != null ? ' / ' + st.backlight_raw : ''));
+        return parts.length ? t('dv_health') + ': ' + parts.join(' · ') : '';
+      }
       var head = h('div', { class: 'card devhead' },
         h('div', { class: 'devhead-t' }, h('i', null, icon('devices')),
           h('div', null, h('h3', null, d.name),
-            h('p', { class: 'muted' }, [t('device_id') + ' ' + d.id, t('ip') + ': ' + (d.last_ip || '—'), t('app_version') + ': ' + (d.app_version || '—'), t('version_cfg') + ': ' + d.config_version].join(' · ')))),
+            h('p', { class: 'muted' }, [t('device_id') + ' ' + d.id, t('ip') + ': ' + (d.last_ip || '—'), t('app_version') + ': ' + (d.app_version || '—'), t('version_cfg') + ': ' + d.config_version].join(' · ')),
+            healthText(d.last_status) ? h('p', { class: 'muted' }, healthText(d.last_status)) : null)),
         h('div', { class: 'row tight' },
           command(t('command_wake'), 'wake'), command(t('command_sleep'), 'sleep'), command(t('command_reload'), 'reload'), command(t('command_identify'), 'identify'),
           btn(t('command_update'), function () { return api('POST', '/api/v1/admin/devices/' + id + '/command', { type: 'update' }).then(function () { flash(box, 'ok', t('upd_cmd_sent')); }); }),
@@ -1219,7 +1233,7 @@
               c.week_mode === 'every' ? input(c, 'start_date', t('start_week'), { type: 'date' }) : null,
               input(c, 'time', t('time_opt'), { type: 'time' })),
             h('p', { class: 'muted' }, t('week_help'))],
-          once ? h('p', { class: 'muted' }, t('ch_once_help')) : null,
+          once ? h('p', { class: 'muted' }, t('ch_once_help')) : [check(c, 'mandatory', t('ch_mandatory')), h('p', { class: 'muted' }, t('ch_mandatory_help'))],
           h('div', { class: 'row tight' }, check(c, 'enabled', t('enabled'))));
       }
 
@@ -1248,7 +1262,7 @@
                 btn(t('delete'), function () { cfg.chores.splice(cfg.chores.indexOf(editing), 1); closeModal(); }, 'bad'),
                 btn(t('ch_dup'), function () {
                   var copy = JSON.parse(JSON.stringify(editing));
-                  copy.id = 'c' + Math.random().toString(36).slice(2, 8); copy.title = editing.title + ' ' + t('ch_copy'); copy.since = '';
+                  copy.id = 'c' + Math.random().toString(36).slice(2, 8); copy.title = editing.title + ' ' + t('ch_copy'); copy.since = ''; copy.mandatory_since = '';
                   cfg.chores.push(copy); editing = copy; paintModal(); draw();
                 }),
                 h('span', { class: 'grow' }),
@@ -1268,6 +1282,7 @@
         if (filter.kind === 'repeat' && c.week_mode === 'once') return false;
         if (filter.kind === 'once' && c.week_mode !== 'once') return false;
         if (filter.kind === 'paused' && c.enabled) return false;
+        if (filter.kind === 'mandatory' && !(c.mandatory && c.week_mode !== 'once')) return false;
         return true;
       }
       function byTime(a, b) {
@@ -1283,6 +1298,7 @@
           h('div', { class: 'chrow-w' }, owners.map(function (p) { return dot(p); })),
           c.time ? h('span', { class: 'pill' }, icon('clock'), c.time) : h('span', { class: 'pill dim' }, '—'),
           c.week_mode === 'once' ? h('span', { class: 'pill warn' }, t('ch_kind_once')) : null,
+          c.mandatory && c.week_mode !== 'once' ? h('span', { class: 'pill warn' }, icon('repeat'), t('ch_mandatory_tag')) : null,
           c.enabled ? null : h('span', { class: 'pill' }, icon('pause'), t('ch_paused')),
           h('span', { class: 'chrow-e' }, icon('edit')));
       }
@@ -1292,7 +1308,7 @@
           items.length ? items.map(row) : h('p', { class: 'muted chgroup-empty' }, t('ch_group_empty')));
       }
       function blank(once, pid) {
-        var c = { id: 'c' + Math.random().toString(36).slice(2, 8), title: '', icon: 'tasks', person_ids: pid ? [pid] : [], days: [], week_mode: once ? 'once' : 'all', every_weeks: 2, start_date: once ? todayIso() : '', time: '', enabled: true, since: '' };
+        var c = { id: 'c' + Math.random().toString(36).slice(2, 8), title: '', icon: 'tasks', person_ids: pid ? [pid] : [], days: [], week_mode: once ? 'once' : 'all', every_weeks: 2, start_date: once ? todayIso() : '', time: '', enabled: true, since: '', mandatory: false, mandatory_since: '' };
         cfg.chores.push(c); openEditor(c);
       }
 
@@ -1343,7 +1359,7 @@
         return wrap;
       }
       var whoChips = chips([['all', t('ch_f_everyone')]].concat(cfg.people.map(function (p) { return [p.id, p.name, dot(p)]; })).concat([['house', t('ch_whole_house'), dot(null)]]), 'who');
-      var kindChips = chips([['all', t('ch_f_all')], ['repeat', t('ch_f_repeat')], ['once', t('ch_f_once')], ['paused', t('ch_f_paused')]], 'kind');
+      var kindChips = chips([['all', t('ch_f_all')], ['repeat', t('ch_f_repeat')], ['once', t('ch_f_once')], ['mandatory', t('ch_f_mandatory')], ['paused', t('ch_f_paused')]], 'kind');
       var groupSeg = chips([['person', t('ch_group_person')], ['list', t('ch_group_list')]], 'group');
 
       box.appendChild(h('div', { class: 'chbar' },

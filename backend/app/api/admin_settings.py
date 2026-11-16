@@ -53,10 +53,18 @@ def put_config(body: dict, db: Session = Depends(get_db)):
         raise HTTPException(422, _errors(exc)) from exc
     old, _ = config_service.get_global(db)
     known = {c.id for c in old.chores}
+    was_mandatory = {c.id: c.mandatory_since for c in old.chores if c.mandatory}
     today = chores.local_day(cfg)
     for c in cfg.chores:
         if c.id not in known and not c.since:
             c.since = today
+        # The day a chore becomes mandatory is when its missed days start to count; going back to optional resets it.
+        if not c.mandatory:
+            c.mandatory_since = ""
+        elif c.id in was_mandatory and was_mandatory[c.id]:
+            c.mandatory_since = was_mandatory[c.id]
+        else:
+            c.mandatory_since = today
     version = config_service.save_global(db, cfg)
     for c in old.calendars:
         if c.id not in {n.id for n in cfg.calendars}:

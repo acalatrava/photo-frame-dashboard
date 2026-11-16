@@ -114,6 +114,10 @@ final class Bridge {
     JSONObject o = new JSONObject();
     try {
       o.put("screen", hw.screen);
+      o.put("brightness_want", act.brightnessPct());
+      o.put("backlight_sleeping", hw.backlightSleeping());
+      int raw = hw.backlightRaw();
+      if (raw >= 0) o.put("backlight_raw", raw);
       o.put("screen_cap", hw.screenCapability());
       o.put("interactive", hw.isInteractive());
       o.put("uptime_s", SystemClock.elapsedRealtime() / 1000);
@@ -171,6 +175,9 @@ final class Bridge {
   @JavascriptInterface public void setBrightness(int pct) { if (trusted()) act.setBrightnessPct(pct); }
 
   @JavascriptInterface public void wakeScreen() { if (trusted()) act.wake(); }
+
+  /** "off" while the screen is really switched off (or its backlight is), whatever the page believes. */
+  @JavascriptInterface public String screenState() { return trusted() ? hw.screen : ""; }
 
   /** Returns true when the screen was really switched off; false means the page should draw its black overlay. */
   @JavascriptInterface public boolean sleepScreen(String mode) { return trusted() && act.sleep(mode); }

@@ -1,7 +1,8 @@
 """Household chores: recurring tasks assigned to people (or shared) and ticked off from the frames.
 
 A chore is due on certain weekdays (all of them when none are set). A one-off chore ("once") has a due day and stays
-on the list until it is ticked, then disappears from the next day on. Every assigned person has their own check
+on the list until it is ticked, then disappears from the next day on. A mandatory repeating chore behaves the same way
+for its last missed day: if it was not ticked, it stays on the list the next day, and the next, until it is. Every assigned person has their own check
 for the day; a chore without people is one shared check. Completion is stored per local day, so the next day
 starts clean without any reset job. Ticking is an absolute state ("done" or "not done"): the last write wins.
 """
@@ -15,6 +16,8 @@ from ...models import ChoreLog
 from ...schemas.config import Chore, GlobalConfig
 
 KEEP_DAYS = 120
+# How far back a missed mandatory chore is looked for.
+CARRY_DAYS = 60
 
 
 class ChoreError(Exception):
@@ -50,6 +53,42 @@ def is_due(chore: Chore, day: str) -> bool:
     return True
 
 
+def carries(chore: Chore) -> bool:
+    """True for a repeating chore that has to be done, whichever day it ends up being done."""
+    return bool(chore.enabled and chore.mandatory and chore.mandatory_since and chore.week_mode != "once")
+
+
+def _previous_due(chore: Chore, day: str) -> str | None:
+    """The last day before `day` on which the chore was due, not earlier than the day it became mandatory."""
+    d = datetime.strptime(day, "%Y-%m-%d").date()
+    floor = max(chore.since or "", chore.mandatory_since)
+    for i in range(1, CARRY_DAYS + 1):
+        prev = (d - timedelta(days=i)).isoformat()
+        if prev < floor:
+            return None
+        if is_due(chore, prev):
+            return prev
+    return None
+
+
+def _next_due(chore: Chore, day: str, limit: str) -> str | None:
+    """The first day after `day`, up to `limit`, on which the chore is due again."""
+    d = datetime.strptime(day, "%Y-%m-%d").date()
+    for i in range(1, CARRY_DAYS + 1):
+        nxt = (d + timedelta(days=i)).isoformat()
+        if nxt > limit:
+            return None
+        if is_due(chore, nxt):
+            return nxt
+    return None
+
+
+def _missed(chore: Chore, ticks: list[str], day: str) -> bool:
+    """A mandatory chore whose last due day before `day` has not been ticked since."""
+    last = _previous_due(chore, day)
+    return last is not None and not any(last <= t < day for t in ticks)
+
+
 def slots(chore: Chore, valid_people: set[str]) -> list[str]:
     """Person ids that have their own check; [""] for a shared chore."""
     people = [p for p in chore.person_ids if p in valid_people]
@@ -66,18 +105,30 @@ def snapshot(db: Session, g: GlobalConfig, day: str | None = None) -> dict:
         for r in db.query(ChoreLog).filter(ChoreLog.chore_id.in_(once_ids)):
             key = (r.chore_id, r.person_id)
             finished[key] = min(finished.get(key, r.day), r.day)
+    mandatory_ids = [c.id for c in g.chores if carries(c)]
+    ticks: dict[tuple[str, str], list[str]] = {}
+    if mandatory_ids:
+        floor = (datetime.strptime(day, "%Y-%m-%d") - timedelta(days=CARRY_DAYS + 1)).date().isoformat()
+        for r in db.query(ChoreLog).filter(ChoreLog.chore_id.in_(mandatory_ids), ChoreLog.day >= floor):
+            ticks.setdefault((r.chore_id, r.person_id), []).append(r.day)
     items = []
     for c in g.chores:
-        if not is_due(c, day):
+        due = is_due(c, day)
+        if not due and not carries(c):
             continue
         once = c.week_mode == "once"
         for pid in slots(c, valid):
             # A one-off chore ticked on an earlier day is finished and no longer shown.
             if once and finished.get((c.id, pid), day) < day:
                 continue
+            ticked = (c.id, pid) in done
+            late = carries(c) and _missed(c, ticks.get((c.id, pid), []), day)
+            if not due and not late:
+                continue
+            overdue = (once and c.start_date < day and not ticked) or (late and not ticked)
             items.append({"id": c.id, "title": c.title, "icon": c.icon, "person_id": pid or None,
-                          "time": c.time or None, "done": (c.id, pid) in done,
-                          "once": once, "overdue": once and c.start_date < day and (c.id, pid) not in done})
+                          "time": c.time or None, "done": ticked, "once": once, "overdue": overdue,
+                          "mandatory": bool(c.mandatory and not once)})
     items.sort(key=lambda i: (not i["overdue"], i["time"] or "99:99", i["title"].lower()))
     return {"day": day, "configured": sum(1 for c in g.chores if c.enabled), "items": items}
 
@@ -124,6 +175,10 @@ def history(db: Session, g: GlobalConfig, days: int = 7) -> dict:
     valid = {p.id for p in g.people}
     rows = db.query(ChoreLog).filter(ChoreLog.day >= wanted[-1]).all()
     ticked = {(r.chore_id, r.person_id, r.day) for r in rows}
+    tick_days: dict[tuple[str, str], list[str]] = {}
+    for r in rows:
+        tick_days.setdefault((r.chore_id, r.person_id), []).append(r.day)
+    today_s = today.date().isoformat()
     once_ids = [c.id for c in g.chores if c.week_mode == "once"]
     finished: dict[tuple[str, str], str] = {}
     if once_ids:
@@ -145,11 +200,19 @@ def history(db: Session, g: GlobalConfig, days: int = 7) -> dict:
                 if once:
                     done_on = finished.get((c.id, pid))
                     done = done_on is not None
+                elif carries(c) and day >= c.mandatory_since:
+                    # A mandatory chore counts as done when it was ticked any day before it fell due again.
+                    nxt = _next_due(c, day, today_s)
+                    end = (datetime.strptime(nxt, "%Y-%m-%d") - timedelta(days=1)).date().isoformat() if nxt else today_s
+                    hits = sorted(t for t in tick_days.get((c.id, pid), []) if day <= t <= end)
+                    done_on = hits[0] if hits else None
+                    done = done_on is not None
                 else:
                     done_on = day if (c.id, pid, day) in ticked else None
                     done = done_on is not None
                 items.append({"id": c.id, "title": c.title, "icon": c.icon, "person_id": pid or None,
                               "time": c.time or None, "done": done, "once": once,
+                              "mandatory": bool(c.mandatory and not once),
                               "done_on": done_on if done and done_on != day else None})
         items.sort(key=lambda i: (i["time"] or "99:99", i["title"].lower()))
         out.append({"day": day, "items": items, "done": sum(1 for i in items if i["done"]), "total": len(items)})

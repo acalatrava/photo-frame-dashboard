@@ -31,6 +31,7 @@
   H.sensorLog = function () { return json('getSensorLog', [], []); };
   H.setBrightness = function (pct) { call('setBrightness', [pct], null); };
   H.wake = function () { call('wakeScreen', [], null); };
+  H.screenState = function () { return call('screenState', [], ''); };
   H.sleep = function (mode) { return call('sleepScreen', [mode || 'black'], false); };
   H.speak = function (text, lang, volume) { call('speak', [text, lang || '', volume == null ? 80 : volume], null); };
   H.stopSpeaking = function () { call('stopSpeaking', [], null); };

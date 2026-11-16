@@ -284,3 +284,105 @@ def test_always_on_brightness_becomes_manual_that_never_sleeps():
     fresh = DeviceConfig().display
     assert fresh.rest_dim is False and fresh.rest_brightness == 10
     assert DeviceConfig.model_validate({"photos": {"fit": "fill"}}).photos.fit == "fill"
+
+
+@pytest.fixture()
+def memory_db():
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+    from sqlalchemy.pool import StaticPool
+    from app.core.db import Base
+    import app.models  # noqa: F401
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        yield db
+    engine.dispose()
+
+
+def _house(chores):
+    from app.schemas.config import GlobalConfig
+    base = GlobalConfig().model_dump()
+    base["people"] = PEOPLE
+    base["chores"] = chores
+    return GlobalConfig.model_validate(base)
+
+
+def _ticks(db, chore, day, person=""):
+    from app.models import ChoreLog
+    db.add(ChoreLog(chore_id=chore, day=day, person_id=person))
+    db.flush()
+
+
+def _item(snap, chore_id):
+    return next((i for i in snap["items"] if i["id"] == chore_id), None)
+
+
+def test_mandatory_chore_comes_back_until_it_is_done(memory_db):
+    from app.services.chores import service
+    # Mondays and Thursdays: 2026-11-02 is a Monday.
+    rule = {"days": [0, 3], "since": "2026-10-01", "person_ids": ["leo"]}
+    g = _house([
+        {"id": "arenero", "title": "Arenero", "mandatory": True, "mandatory_since": "2026-11-01", **rule},
+        {"id": "plantas", "title": "Plantas", **rule},
+    ])
+    db = memory_db
+
+    monday = service.snapshot(db, g, "2026-11-02")
+    assert _item(monday, "arenero")["overdue"] is False and _item(monday, "arenero")["mandatory"] is True
+    assert _item(monday, "plantas")["mandatory"] is False
+
+    for day in ("2026-11-03", "2026-11-04"):
+        snap = service.snapshot(db, g, day)
+        assert _item(snap, "arenero")["overdue"] is True and _item(snap, "arenero")["done"] is False
+        assert _item(snap, "plantas") is None
+
+    _ticks(db, "arenero", "2026-11-04", "leo")
+    wednesday = service.snapshot(db, g, "2026-11-04")
+    assert _item(wednesday, "arenero")["done"] is True and _item(wednesday, "arenero")["overdue"] is False
+    thursday = service.snapshot(db, g, "2026-11-05")
+    assert _item(thursday, "arenero")["overdue"] is False and _item(thursday, "arenero")["done"] is False
+    _ticks(db, "arenero", "2026-11-05", "leo")
+    assert _item(service.snapshot(db, g, "2026-11-06"), "arenero") is None
+
+    # Missed on Monday and again on Thursday: one single pending check, not two.
+    assert _item(service.snapshot(db, g, "2026-11-10"), "arenero")["overdue"] is True
+    thursday_again = service.snapshot(db, g, "2026-11-12")
+    assert len([i for i in thursday_again["items"] if i["id"] == "arenero"]) == 1
+    assert _item(thursday_again, "arenero")["overdue"] is True
+
+
+def test_a_chore_made_mandatory_today_does_not_bring_back_old_days(memory_db):
+    from app.services.chores import service
+    g = _house([{"id": "arenero", "title": "Arenero", "days": [0], "since": "2026-10-01", "mandatory": True,
+                 "mandatory_since": "2026-11-03"}])
+    db = memory_db
+    assert _item(service.snapshot(db, g, "2026-11-04"), "arenero") is None
+    assert _item(service.snapshot(db, g, "2026-11-09"), "arenero")["overdue"] is False
+    assert _item(service.snapshot(db, g, "2026-11-10"), "arenero")["overdue"] is True
+
+
+def test_mandatory_history_counts_a_late_tick_and_the_server_stamps_the_day(paired, memory_db, monkeypatch):
+    from datetime import date
+    from app.services.chores import service
+    g = _house([{"id": "arenero", "title": "Arenero", "days": [0, 3], "since": "2026-10-01", "mandatory": True,
+                 "mandatory_since": "2026-11-01"}])
+    db = memory_db
+    _ticks(db, "arenero", "2026-11-04")
+    with monkeypatch.context() as patch:
+        patch.setattr(service, "local_day", lambda *_a, **_k: "2026-11-06")
+        hist = service.history(db, g, 7)
+    days = {d["day"]: d["items"] for d in hist["days"]}
+    monday = next(i for i in days["2026-11-02"])
+    assert monday["done"] is True and monday["done_on"] == "2026-11-04" and monday["mandatory"] is True
+    thursday_items = days["2026-11-05"]
+    assert thursday_items[0]["done"] is False
+
+    c, dev, token = paired
+    set_config(c, people=PEOPLE, chores=[{"id": "gato", "title": "Gato", "mandatory": True}])
+    cfg = c.get("/api/v1/admin/config").json()["config"]
+    assert next(x for x in cfg["chores"] if x["id"] == "gato")["mandatory_since"] == date.today().isoformat()
+    cfg["chores"][0]["mandatory"] = False
+    assert c.put("/api/v1/admin/config", json=cfg).status_code == 200
+    cfg = c.get("/api/v1/admin/config").json()["config"]
+    assert cfg["chores"][0]["mandatory_since"] == ""

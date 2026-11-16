@@ -42,6 +42,10 @@ click it to edit it in a window, where it can also be duplicated (handy to give 
 deleted. Each person's group has an **Añadir para …** button. Changes are kept until *Guardar* is pressed; a note says so
 while there are unsaved changes.
 
+### Mandatory chores
+
+A repeating chore can be marked **Obligatoria** in the panel (off by default). If nobody ticks it on a day it is due, it comes back the next day, and the one after, until somebody does (the litter box, for instance). Only days since the chore was made mandatory count, and the look-back is capped at 60 days. A carried chore shows as overdue on the frame and still raises its timed alert. In the history a missed day turns into done when it is ticked late, and shows the day it was finally done.
+
 ### History
 
 On the frame, the *Tareas* tab has a row of days: today and the previous 7. Each past day shows how many chores were done

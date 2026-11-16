@@ -12,7 +12,7 @@ package com.wesbos.homehq;
 public final class TapDetector {
   public static final class Params {
     /** Smallest jerk (m/s^2 between two samples) that can count as a tap. */
-    public double minJerk = 0.6;
+    public double minJerk = 0.08;
     /** The spike must also be this many times the learned noise level. */
     public double noiseFactor = 6;
     /** Samples are ignored for this long after listening starts (the screen locking shakes the device). */
@@ -22,7 +22,7 @@ public final class TapDetector {
 
     public static Params forSensitivity(String s) {
       Params p = new Params();
-      if ("high".equals(s)) p.minJerk = 0.3;
+      if ("high".equals(s)) p.minJerk = 0.04;
       else if ("low".equals(s)) p.minJerk = 1.2;
       return p;
     }

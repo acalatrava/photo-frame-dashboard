@@ -235,6 +235,7 @@ public class MainActivity extends Activity {
     super.onResume();
     cancelSystemScreenReturn();
     if (bridge != null) bridge.onForeground();
+    applyWindowBrightness();
     NavigationService.setDashboardVisible(true);
   }
 
@@ -345,11 +346,38 @@ public class MainActivity extends Activity {
   void setBrightnessPct(int pct) {
     if (pct != lastBrightness) hw.noteBrightnessChange();
     lastBrightness = pct;
-    runOnUiThread(() -> {
-      WindowManager.LayoutParams lp = getWindow().getAttributes();
-      lp.screenBrightness = pct <= 1 ? 0.02f : Math.min(1f, pct / 100f);
-      getWindow().setAttributes(lp);
-    });
+    runOnUiThread(this::applyWindowBrightness);
+  }
+
+  int brightnessPct() { return lastBrightness; }
+
+  private float wantedBrightness() { return lastBrightness <= 1 ? 0.02f : Math.min(1f, lastBrightness / 100f); }
+
+  // Android only rewrites the backlight when the level it was asked for changes. After the light was switched off
+  // and back on underneath it, the request is first moved slightly and then put back, so the real level follows.
+  private boolean nudgeBrightness, nudging;
+  private final Runnable settleBrightness = () -> {
+    nudging = false;
+    setWindowBrightness(wantedBrightness());
+  };
+
+  private void setWindowBrightness(float level) {
+    WindowManager.LayoutParams lp = getWindow().getAttributes();
+    lp.screenBrightness = level;
+    getWindow().setAttributes(lp);
+  }
+
+  private void applyWindowBrightness() {
+    if (hw.backlightSleeping() || nudging) return;
+    float want = wantedBrightness();
+    if (nudgeBrightness) {
+      nudgeBrightness = false;
+      nudging = true;
+      setWindowBrightness(want >= 0.5f ? want - 0.03f : want + 0.03f);
+      handler.postDelayed(settleBrightness, 350);
+    } else {
+      setWindowBrightness(want);
+    }
   }
 
   boolean sleep(String mode) {
@@ -358,9 +386,13 @@ public class MainActivity extends Activity {
   }
 
   void wake() {
-    if ("off".equals(hw.screen)) hw.wakeReal();
+    boolean wasOff = "off".equals(hw.screen);
+    if (wasOff) hw.wakeReal();
     hw.screen = "on";
-    runOnUiThread(() -> getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+    runOnUiThread(() -> {
+      getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+      if (wasOff) { nudgeBrightness = true; applyWindowBrightness(); }
+    });
   }
 
   void clearWebCache() {

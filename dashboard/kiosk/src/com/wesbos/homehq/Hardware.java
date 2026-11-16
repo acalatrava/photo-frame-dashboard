@@ -254,6 +254,49 @@ final class Hardware implements SensorEventListener {
   // ------------------------------------------------------------ screen
   boolean adminActive() { return dpm != null && dpm.isAdminActive(admin); }
 
+  // Opt-in diagnostic workaround for the AVE panel losing scanout after DRM suspend.
+  private volatile boolean backlightSleeping;
+  private int savedBacklight = 128;
+  boolean backlightSleeping() { return backlightSleeping; }
+  private boolean backlightOnly() {
+    return "AVE-V5 Max".equals(android.os.Build.MODEL)
+        && "1".equals(ctx.getSharedPreferences("hq", Context.MODE_PRIVATE)
+            .getString("hq.display.backlight_only", ""));
+  }
+  private boolean writeBacklight(int value) {
+    Process p = null;
+    try {
+      if (value < 0 || value > 65535) return false;
+      p = new ProcessBuilder("su", "-c", "echo " + value
+          + " > /sys/class/backlight/backlight/brightness").start();
+      if (!p.waitFor(2, java.util.concurrent.TimeUnit.SECONDS)) { p.destroy(); return false; }
+      return p.exitValue() == 0;
+    } catch (Exception e) { Log.w(TAG, "Backlight write failed", e); return false; }
+  }
+  /** The raw level of the panel's backlight, or -1 when this frame does not expose it. */
+  int backlightRaw() {
+    try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(
+        "/sys/class/backlight/backlight/brightness"))) {
+      return Integer.parseInt(r.readLine().trim());
+    } catch (Exception e) { return -1; }
+  }
+
+  private boolean sleepBacklight() {
+    // Already dark: the level worth restoring is the one saved when it went dark, not the zero that is there now.
+    if (backlightSleeping) return true;
+    try {
+      int raw = backlightRaw();
+      if (raw > 0) savedBacklight = raw;
+      acquireCpuLock();
+      if (!writeBacklight(0)) { releaseCpuLock(); return false; }
+      backlightSleeping = true;
+      screen = "off";
+      startTapListening();
+      Log.i(TAG, "Backlight-only sleep; panel kept initialized");
+      return true;
+    } catch (Exception e) { releaseCpuLock(); Log.w(TAG, "Backlight sleep failed", e); return false; }
+  }
+
   String screenCapability() { return adminActive() ? "device_admin (lockNow)" : "black_only"; }
 
   /**
@@ -261,6 +304,7 @@ final class Hardware implements SensorEventListener {
    * fall back to a black overlay. A partial wake lock keeps the CPU (and so the light sensor) running meanwhile.
    */
   boolean sleepReal() {
+    if (backlightOnly()) return sleepBacklight();
     if (!adminActive()) return false;
     try {
       acquireCpuLock();
@@ -278,6 +322,13 @@ final class Hardware implements SensorEventListener {
   /** Brings the screen back after a real off (touch cannot do it, only a wake-up). */
   @SuppressWarnings("deprecation")
   void wakeReal() {
+    if (backlightSleeping) {
+      boolean restored = false;
+      for (int attempt = 0; attempt < 3 && !restored; attempt++) restored = writeBacklight(savedBacklight);
+      // If root keeps refusing, Android's own brightness pipeline (nudged by the activity) brings the light back.
+      if (!restored) Log.e(TAG, "Could not restore backlight directly; leaving it to Android");
+      backlightSleeping = false;
+    }
     stopTapListening();
     PowerManager.WakeLock w = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK
         | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "homehq:wake");
