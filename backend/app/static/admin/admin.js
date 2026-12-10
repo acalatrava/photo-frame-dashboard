@@ -27,7 +27,7 @@
       chime_sound: 'Qué suena', chime_strikes: 'Campanadas de la hora (se pueden usar sin el sonido anterior)', chime_scene: 'Animación de la hora: enciende el marco en reposo, una distinta cada hora (se puede usar sin sonido)', chime_hour_h: 'Campanadas y animación', chime_next: 'Simular la próxima hora', chime_test: 'o probar la de las…', chime_test_btn: 'Probar', chime_test_help: 'La simulación reproduce todo (sonido, campanadas y animación) en este marco aunque las opciones estén desactivadas.', chime_quiet: 'No molestar (silencio en este tramo)', quiet_start: 'Desde', quiet_end: 'Hasta', test_alert: 'Probar sonido y voz', test_msg: 'Prueba del marco',
       chore_alert_h: 'Aviso de tareas con hora', chore_alert_on: 'Avisar a pantalla completa cuando llega la hora de una tarea', chore_alert_secs: 'Se cierra solo a los (s)', chore_alert_snooze: 'Posponer (min, 0 = sin botón)', chore_alert_speak: 'Leer la tarea en voz alta', chore_alert_test: 'Probar aviso de tarea', snd_task: 'Tarea (sonido especial)',
       ch_hist_h: 'Últimos días', ch_hist_help: 'Qué tocaba cada día y si se hizo. Se guarda el historial de los últimos meses; el marco enseña la última semana.', ch_hist_none: 'Ese día no había tareas.', ch_hist_done_on: 'hecha el',
-      dv_health: 'Estado del marco', dv_h_tasks: 'tareas largas (10 min)', dv_h_longest: 'la más larga', dv_h_heap: 'memoria JS', dv_h_dom: 'elementos', dv_h_age: 'página abierta', dv_h_bri: 'brillo pedido / aplicado / luz', dv_h_hours: 'h',
+      dv_health: 'Estado del marco', dv_h_tasks: 'tareas largas (10 min)', dv_h_longest: 'la más larga', dv_h_heap: 'memoria JS', dv_h_dom: 'elementos', dv_h_age: 'página abierta', dv_h_bri: 'brillo pedido / aplicado / luz', dv_h_hours: 'h', dv_h_restart: 'último reinicio de la app', dv_h_why_nightly: 'nocturno', dv_h_why_ui: 'la interfaz no respondía', dv_h_why_page: 'la página no respondía', dv_h_why_touch: 'no atendía toques', dv_h_why_renderer: 'se cayó el motor web', dv_h_why_remote: 'orden remota',
       dv_tab_general: 'General', dv_tab_screen: 'Pantalla', dv_tab_presence: 'Presencia', dv_tab_photos: 'Fotos', dv_tab_sound: 'Sonido y avisos', dv_tab_layout: 'Inicio y personas',
       dv_s_identity: 'Identidad', dv_s_identity_h: 'Cómo se llama este marco, dónde está y en qué idioma habla.',
       dv_s_brightness: 'Brillo', dv_s_brightness_h: 'Cuánta luz da la pantalla durante el día.',
@@ -114,7 +114,7 @@
       code: 'Código', approve: 'Aprobar', reject: 'Rechazar', no_pending: 'No hay solicitudes pendientes.',
       devices: 'Marcos conectados', name: 'Nombre', status: 'Estado', online: 'conectado', offline: 'sin conexión',
       last_seen: 'Última conexión', never: 'nunca', revoke: 'Revocar', revoke_confirm: '¿Revocar este marco? Tendrá que emparejarse de nuevo.',
-      command_wake: 'Despertar pantalla', command_sleep: 'Apagar pantalla', command_reload: 'Recargar', command_identify: 'Identificar',
+      command_wake: 'Despertar pantalla', command_sleep: 'Apagar pantalla', command_reload: 'Recargar', command_restart: 'Reiniciar app', command_identify: 'Identificar',
       room: 'Estancia', language: 'Idioma', inherit: 'Heredar de general', timezone: 'Zona horaria', location: 'Ubicación (para el tiempo)',
       latitude: 'Latitud', longitude: 'Longitud', place_name: 'Nombre del lugar',
       display: 'Pantalla', presence: 'Presencia / actividad', photos_cfg: 'Fotos', layout: 'Pantalla principal',
@@ -173,7 +173,7 @@
       chime_sound: 'What plays', chime_strikes: 'Bell strikes for the hour (can be used without the sound above)', chime_scene: 'Hourly animation: wakes a resting frame, a different one each hour (can be used without sound)', chime_hour_h: 'Strikes and animation', chime_next: 'Simulate the next hour', chime_test: 'or test the one for…', chime_test_btn: 'Test', chime_test_help: 'The simulation plays everything (sound, strikes and animation) on this frame even if the options are off.', chime_quiet: 'Do not disturb (silent in this window)', quiet_start: 'From', quiet_end: 'Until', test_alert: 'Test sound and voice', test_msg: 'Frame test',
       chore_alert_h: 'Alert for chores with a time', chore_alert_on: 'Take over the screen when the time of a chore comes', chore_alert_secs: 'Closes by itself after (s)', chore_alert_snooze: 'Snooze (min, 0 = no button)', chore_alert_speak: 'Read the chore aloud', chore_alert_test: 'Test chore alert', snd_task: 'Chore (special sound)',
       ch_hist_h: 'Last days', ch_hist_help: 'What was due each day and whether it was done. The history is kept for months; the frame shows the last week.', ch_hist_none: 'There were no chores that day.', ch_hist_done_on: 'done on',
-      dv_health: 'Frame health', dv_h_tasks: 'long tasks (10 min)', dv_h_longest: 'longest', dv_h_heap: 'JS memory', dv_h_dom: 'elements', dv_h_age: 'page open', dv_h_bri: 'brightness asked / applied / light', dv_h_hours: 'h',
+      dv_health: 'Frame health', dv_h_tasks: 'long tasks (10 min)', dv_h_longest: 'longest', dv_h_heap: 'JS memory', dv_h_dom: 'elements', dv_h_age: 'page open', dv_h_bri: 'brightness asked / applied / light', dv_h_hours: 'h', dv_h_restart: 'last app restart', dv_h_why_nightly: 'nightly', dv_h_why_ui: 'interface stopped answering', dv_h_why_page: 'page stopped answering', dv_h_why_touch: 'touches not handled', dv_h_why_renderer: 'web engine crashed', dv_h_why_remote: 'remote order',
       dv_tab_general: 'General', dv_tab_screen: 'Screen', dv_tab_presence: 'Presence', dv_tab_photos: 'Photos', dv_tab_sound: 'Sound and alerts', dv_tab_layout: 'Home and people',
       dv_s_identity: 'Identity', dv_s_identity_h: 'What this frame is called, where it is and which language it speaks.',
       dv_s_brightness: 'Brightness', dv_s_brightness_h: 'How bright the screen is during the day.',
@@ -260,7 +260,7 @@
       code: 'Code', approve: 'Approve', reject: 'Reject', no_pending: 'No pending requests.',
       devices: 'Connected frames', name: 'Name', status: 'Status', online: 'online', offline: 'offline',
       last_seen: 'Last seen', never: 'never', revoke: 'Revoke', revoke_confirm: 'Revoke this frame? It will have to pair again.',
-      command_wake: 'Wake screen', command_sleep: 'Turn screen off', command_reload: 'Reload', command_identify: 'Identify',
+      command_wake: 'Wake screen', command_sleep: 'Turn screen off', command_reload: 'Reload', command_restart: 'Restart app', command_identify: 'Identify',
       room: 'Room', language: 'Language', inherit: 'Inherit from general', timezone: 'Time zone', location: 'Location (for weather)',
       latitude: 'Latitude', longitude: 'Longitude', place_name: 'Place name',
       display: 'Display', presence: 'Presence / activity', photos_cfg: 'Photos', layout: 'Main screen',
@@ -793,6 +793,8 @@
         if (p.dom_nodes != null) parts.push(p.dom_nodes + ' ' + t('dv_h_dom'));
         if (p.page_age_s != null) parts.push(t('dv_h_age') + ' ' + (p.page_age_s / 3600).toFixed(1) + ' ' + t('dv_h_hours'));
         if (st.brightness_want != null) parts.push(t('dv_h_bri') + ' ' + st.brightness_want + '% / ' + (st.brightness_js == null ? '–' : st.brightness_js + '%') + (st.backlight_raw != null ? ' / ' + st.backlight_raw : ''));
+        if (p.slow && p.slow.length) parts.push(p.slow.join(' | '));
+        if (st.restart_why) parts.push(t('dv_h_restart') + ': ' + (t('dv_h_why_' + st.restart_why) || st.restart_why) + ' (' + (st.restart_ago_s / 3600).toFixed(1) + ' ' + t('dv_h_hours') + ')');
         return parts.length ? t('dv_health') + ': ' + parts.join(' · ') : '';
       }
       var head = h('div', { class: 'card devhead' },
@@ -801,7 +803,7 @@
             h('p', { class: 'muted' }, [t('device_id') + ' ' + d.id, t('ip') + ': ' + (d.last_ip || '—'), t('app_version') + ': ' + (d.app_version || '—'), t('version_cfg') + ': ' + d.config_version].join(' · ')),
             healthText(d.last_status) ? h('p', { class: 'muted' }, healthText(d.last_status)) : null)),
         h('div', { class: 'row tight' },
-          command(t('command_wake'), 'wake'), command(t('command_sleep'), 'sleep'), command(t('command_reload'), 'reload'), command(t('command_identify'), 'identify'),
+          command(t('command_wake'), 'wake'), command(t('command_sleep'), 'sleep'), command(t('command_reload'), 'reload'), command(t('command_restart'), 'restart'), command(t('command_identify'), 'identify'),
           btn(t('command_update'), function () { return api('POST', '/api/v1/admin/devices/' + id + '/command', { type: 'update' }).then(function () { flash(box, 'ok', t('upd_cmd_sent')); }); }),
           btn(t('revoke'), function () { if (!confirm(t('revoke_confirm'))) return; return api('DELETE', '/api/v1/admin/devices/' + id).then(function () { go('devices'); }); }, 'bad')));
 

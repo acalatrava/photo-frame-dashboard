@@ -19,7 +19,10 @@ import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.Process;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 import android.util.TypedValue;
@@ -27,6 +30,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -43,6 +47,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -77,6 +82,11 @@ public class MainActivity extends Activity {
   static final long NAV_CHECK_MS = 5000;
   static final long NAV_REBIND_MS = 1000;
   static final float EXIT_SLOP_PX = 60;
+
+  private static final long PROCESS_START = SystemClock.uptimeMillis();
+  static final String PREF_RESTART_WHY = "restart_why";
+  static final String PREF_RESTART_AT = "restart_at";
+  static final long WATCHDOG_EVERY_MS = 5000;
 
   private WebView web;
   private Hardware hw;
@@ -183,7 +193,16 @@ public class MainActivity extends Activity {
       @Override
       public void onPageStarted(WebView view, String url, Bitmap icon) {
         pageFailed = false;
+        pageLive = false;
+        touchPending = 0;
         currentUrl = url == null ? "" : url;
+      }
+
+      // The page's renderer process died or was killed to free memory: only a new process brings it back.
+      @Override
+      public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+        restartApp("renderer");
+        return true;
       }
 
       @Override
@@ -202,6 +221,8 @@ public class MainActivity extends Activity {
         if (!pageFailed) {
           offline.setVisibility(View.GONE);
           handler.removeCallbacks(stall);
+          pageBeat = SystemClock.uptimeMillis();
+          pageLive = pageIsBundled();
         }
       }
 
@@ -228,6 +249,7 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     IntentFilter connectivity = new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION);
     registerReceiver(networkChange, connectivity);
+    startWatchdog();
   }
 
   @Override
@@ -235,12 +257,15 @@ public class MainActivity extends Activity {
     super.onResume();
     cancelSystemScreenReturn();
     if (bridge != null) bridge.onForeground();
+    visibleSince = SystemClock.uptimeMillis();
     applyWindowBrightness();
     NavigationService.setDashboardVisible(true);
   }
 
   @Override
   protected void onPause() {
+    visibleSince = 0;
+    touchPending = 0;
     cancelExit();
     NavigationService.setDashboardVisible(false);
     super.onPause();
@@ -397,6 +422,70 @@ public class MainActivity extends Activity {
 
   void clearWebCache() {
     runOnUiThread(() -> web.clearCache(true));
+  }
+
+  // ------------------------------------------------------------ self-restart
+  // A frame that runs for weeks sometimes stops answering touches in a way that a page reload does not cure. A thread
+  // of its own (the main one may be the thing that is stuck) watches three signs and restarts the whole app:
+  // the main thread no longer runs, the page no longer reports that it is alive, or a touch never reached the page.
+  private volatile long uiBeat, pageBeat, visibleSince, touchPending, lastTouch;
+  private volatile boolean pageLive;
+  private HandlerThread watchdog;
+
+  private final Runnable uiPing = () -> uiBeat = SystemClock.uptimeMillis();
+
+  private void startWatchdog() {
+    uiBeat = SystemClock.uptimeMillis();
+    watchdog = new HandlerThread("hq-watchdog");
+    watchdog.start();
+    final Handler wd = new Handler(watchdog.getLooper());
+    wd.post(new Runnable() {
+      @Override public void run() {
+        handler.post(uiPing);
+        String why = Watchdog.verdict(watchdogState());
+        if (why != null) { restartApp(why); return; }
+        wd.postDelayed(this, WATCHDOG_EVERY_MS);
+      }
+    });
+  }
+
+  private Watchdog.State watchdogState() {
+    Watchdog.State s = new Watchdog.State();
+    s.now = SystemClock.uptimeMillis();
+    s.processStart = PROCESS_START;
+    s.uiBeat = uiBeat;
+    s.pageLive = pageLive && offline.getVisibility() != View.VISIBLE;
+    s.visibleSince = visibleSince;
+    s.pageBeat = pageBeat;
+    s.touchPending = touchPending;
+    s.lastTouch = lastTouch == 0 ? PROCESS_START : lastTouch;
+    s.hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+    long at = getSharedPreferences(PREFS, MODE_PRIVATE).getLong(PREF_RESTART_AT, 0);
+    if (at > 0) s.sinceRestart = Math.max(0, System.currentTimeMillis() - at);
+    return s;
+  }
+
+  /** Called by the page every few seconds while it runs. */
+  void pageAlive() { pageBeat = SystemClock.uptimeMillis(); }
+
+  /** Called by the page when it has received a touch. */
+  void pageTouched() { touchPending = 0; }
+
+  long processAgeSeconds() { return (SystemClock.uptimeMillis() - PROCESS_START) / 1000; }
+
+  /**
+   * Starts the app again from scratch. The process is ended and an alarm brings the activity back a moment later (the
+   * system also restarts a Home app by itself; the two meet in the single-task activity). Safe from any thread.
+   */
+  void restartApp(String why) {
+    Log.w(TAG, "Restarting the app: " + why);
+    getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+        .putString(PREF_RESTART_WHY, why).putLong(PREF_RESTART_AT, System.currentTimeMillis()).commit();
+    if (hw != null && hw.backlightSleeping()) hw.wakeReal();
+    Intent again = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    PendingIntent start = PendingIntent.getActivity(this, 8, again, PendingIntent.FLAG_UPDATE_CURRENT);
+    ((AlarmManager) getSystemService(Context.ALARM_SERVICE)).set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 1500, start);
+    Process.killProcess(Process.myPid());
   }
 
   void reloadPage() {
@@ -582,6 +671,7 @@ public class MainActivity extends Activity {
 
   @Override
   protected void onDestroy() {
+    if (watchdog != null) watchdog.quitSafely();
     unregisterReceiver(networkChange);
     handler.removeCallbacksAndMessages(null);
     if (hw != null) hw.setSink(null);
@@ -610,6 +700,10 @@ public class MainActivity extends Activity {
   /** Watches for the two-finger exit hold; all touches still go to the page. */
   @Override
   public boolean dispatchTouchEvent(MotionEvent e) {
+    if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+      lastTouch = SystemClock.uptimeMillis();
+      if (touchPending == 0) touchPending = lastTouch;
+    }
     switch (e.getActionMasked()) {
       case MotionEvent.ACTION_POINTER_DOWN:
         if (e.getPointerCount() == 2) {

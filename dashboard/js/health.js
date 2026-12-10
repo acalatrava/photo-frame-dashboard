@@ -1,10 +1,8 @@
-// Keeping a frame that never gets switched off in good shape. A page that has been running for days slowly gets
-// heavier (images, sounds, redraws), so once a night, when nobody is around, it is reloaded: a fresh page is what
-// "restarting the app" did by hand, without anybody having to remember it.
+// Health of a frame that is never switched off. The shell restarts the whole app when this page stops answering (see
+// Watchdog.java); the page's part is to say that it is alive, to acknowledge touches, and to report how heavy it has grown.
 (function () {
   'use strict';
   var BORN = Date.now();
-  var MIN_AGE_MS = 6 * 3600 * 1000, QUIET_MS = 10 * 60 * 1000;
 
   App.health = {
     // Numbers that show whether the page grows over time; they travel with the heartbeat.
@@ -15,11 +13,10 @@
     }
   };
 
-  App.on('minute', function (n) {
-    if (n.getHours() < 3 || n.getHours() >= 5) return;
-    if (Date.now() - BORN < MIN_AGE_MS) return;
-    if ((App.alerts && App.alerts.active) || (App.magic && App.magic.active)) return;
-    if (Date.now() - (App.display.lastTouch || 0) < QUIET_MS) return;
-    if (App.native.available) App.native.reload(); else location.reload();
-  });
+  if (!App.native.available) return;
+  // A touch that reaches the page is acknowledged before anything else can swallow it. If touches arrive in the
+  // shell and never here, the shell knows the page is stuck.
+  window.addEventListener('pointerdown', function () { App.native.touched(); }, true);
+  setInterval(function () { App.native.alive(); }, 5000);
+  App.native.alive();
 })();

@@ -44,10 +44,23 @@ def test_upload_jpeg_png_heic_generates_sizes(paired):
     photos = c.get(f"/api/v1/admin/albums/{album}/photos").json()
     assert len(photos) == 3
     for p in photos:
-        for size, maxdim in (("thumb", 400), ("screen", 1280)):
+        for size, maxdim in (("thumb", 400), ("screen", 1280), ("full", 1920)):
             r = c.get(f"/api/v1/admin/photos/{p['id']}/{size}")
             assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
             assert max(Image.open(io.BytesIO(r.content)).size) <= maxdim
+
+
+def test_frame_copy_is_sharper_and_missing_copies_are_rebuilt(paired):
+    c, dev, token = paired
+    album = make_album(c)
+    pid = upload(c, album, img_bytes("JPEG", size=(2400, 1500))).json()["id"]
+    full = Image.open(io.BytesIO(c.get(f"/api/v1/admin/photos/{pid}/full").content))
+    assert full.size == (1920, 1200)
+    from app.core.config import get_settings
+    for f in get_settings().photos_dir.rglob(f"{pid}.full.jpg"):
+        f.unlink()
+    again = c.get(f"/api/v1/admin/photos/{pid}/full")
+    assert again.status_code == 200 and Image.open(io.BytesIO(again.content)).size == (1920, 1200)
 
 
 def test_vertical_exif_rotated_and_dedupe(paired):

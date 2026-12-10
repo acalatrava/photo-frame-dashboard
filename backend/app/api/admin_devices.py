@@ -28,7 +28,7 @@ class DevicePatch(BaseModel):
 
 
 class CommandBody(BaseModel):
-    type: str = Field(pattern="^(reload|wake|sleep|identify|update)$")
+    type: str = Field(pattern="^(reload|restart|wake|sleep|identify|update)$")
 
 
 def device_dict(d: Device) -> dict:

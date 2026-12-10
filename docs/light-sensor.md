@@ -77,7 +77,10 @@ The partial wake lock draws a little more power than a normal sleeping tablet; a
 - The frame re-sends the wanted brightness every minute, and the app re-applies it when it returns to the foreground. After a real screen-off the window brightness is nudged by 3 % and put back, because Android only rewrites the backlight when the requested level changes.
 - The heartbeat now carries `brightness_want` (what the app asks for), `brightness_js` (what the page thinks), `backlight_raw` (the sysfs value, when readable), plus `heap_mb`, `dom_nodes` and `page_age_s`. The frame panel shows them under the title, so a frame stuck dim can be told apart from one that only claims to be bright.
 - Hidden slideshows no longer advance, the photo history is capped, audio nodes are released after each sound and the audio context is suspended when idle.
-- Once a night (03:00-04:59), if the page has been open for more than 6 hours and nobody has touched it for 10 minutes, the page reloads itself.
+- The app restarts itself (a new process, which an alarm and the Home role bring back at once) in four cases (`Watchdog.java`): between 04:00 and 04:59 when it has been running for more than 6 hours and nobody has touched it for 10 minutes; when the main thread stops running for 45 s; when the page has not reported "alive" for 90 s (it does every 5 s); and when a touch reaches the shell but the page never acknowledges it within 20 s. A restart is not repeated within 10 minutes of the last one, and the reason is shown in the frame panel. The panel also has a **Reiniciar app** button, which does the same on request. The restart briefly lights a screen that was really off; the normal rest rules turn it off again.
+- Every slow event or timer callback (40 ms or more) is counted by name and the six worst travel with the heartbeat, shown in the frame panel next to the long-task count.
+- The clock over the photos and the night clock follow the hour: at the start and the end of the night the frame changes by itself, it no longer stays in night mode until it is touched.
+- Photos on the frames are served as 1920×1200 (`full`) instead of 1280×800, so 1080p panels are not upscaled. Copies for photos added earlier are made from the stored master the first time a frame asks for them.
 
 ## Calibration
 

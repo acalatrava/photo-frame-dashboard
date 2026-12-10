@@ -26,8 +26,8 @@ def device_media(device_id: str, photo_id: str, size: str, s: str = Query(max_le
     photo = db.get(Photo, photo_id)
     if not photo or size not in photos.SIZES or size == "master":
         raise HTTPException(404, "No encontrada")
-    f = photos.file_path(photo.album_id, photo.id, size)
-    if not f.exists():
+    f = photos.ensure_size(photo, size)
+    if not f:
         raise HTTPException(404, "No encontrada")
     return FileResponse(f, media_type="image/jpeg", headers=HEADERS)
 
@@ -37,8 +37,8 @@ def admin_media(photo_id: str, size: str, _=Depends(admin_required), db: Session
     photo = db.get(Photo, photo_id)
     if not photo or size not in photos.SIZES:
         raise HTTPException(404, "No encontrada")
-    f = photos.file_path(photo.album_id, photo.id, size)
-    if not f.exists():
+    f = photos.ensure_size(photo, size)
+    if not f:
         raise HTTPException(404, "No encontrada")
     return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
 

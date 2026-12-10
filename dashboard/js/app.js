@@ -299,7 +299,7 @@
     idleSec++;
     var blocked = !!($('#setup') && $('#setup').classList.contains('is-open'));
     if (Date.now() < pinnedUntil) { idleSec = 0; return; }
-    if (App.mode === 'nightdash' && idleSec >= 20) { App.setMode('night'); return; }
+    if (App.mode === 'nightdash' && idleSec >= 20) { App.setMode(App.isNight() ? 'night' : 'ambient'); return; }
     if (App.mode !== 'day' || blocked) return;
     if (idleSec === App.idle.home && App.current !== 'home') { App.closeSheet(); App.go('home'); }
     if (idleSec >= App.idle.ambient) {
@@ -309,6 +309,12 @@
     }
   }
   App.resetIdle = function () { idleSec = 0; };
+  // The clock over the photos and the dark night clock follow the hour: when the night starts or ends while the frame is
+  // resting, it changes by itself instead of staying as it was until somebody touches it.
+  App.on('minute', function () {
+    if (App.mode === 'ambient' && App.isNight()) App.setMode('night');
+    else if ((App.mode === 'night' || App.mode === 'nightdash') && !App.isNight()) App.setMode('ambient');
+  });
   // A screen shown on request (a doorbell camera, say) stays until this time unless someone touches the frame.
   var pinnedUntil = 0;
   App.pin = function (ms) { pinnedUntil = ms ? Date.now() + ms : 0; };

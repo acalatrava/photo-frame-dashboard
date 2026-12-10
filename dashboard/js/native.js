@@ -39,6 +39,9 @@
   H.ttsMissing = function () { return !!call('ttsMissing', [], false); };
   H.setVolume = function (pct) { call('setVolume', [pct], null); };
   H.reload = function () { call('reload', [], null); };
+  H.restart = function (why) { call('restart', [why || 'remote'], null); };
+  H.alive = function () { call('alive', [], null); };
+  H.touched = function () { call('touched', [], null); };
   H.openSettings = function () { call('openAndroidSettings', [], null); };
   H.downloadUpdate = function (url, token, sha256, versionCode, install) { call('downloadUpdate', [url, token, sha256, versionCode, !!install], null); };
   H.installUpdate = function () { call('installUpdate', [], null); };

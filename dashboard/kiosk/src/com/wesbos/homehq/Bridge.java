@@ -121,6 +121,11 @@ final class Bridge {
       o.put("screen_cap", hw.screenCapability());
       o.put("interactive", hw.isInteractive());
       o.put("uptime_s", SystemClock.elapsedRealtime() / 1000);
+      o.put("process_s", act.processAgeSeconds());
+      SharedPreferences kp = act.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE);
+      String why = kp.getString(MainActivity.PREF_RESTART_WHY, "");
+      long at = kp.getLong(MainActivity.PREF_RESTART_AT, 0);
+      if (!why.isEmpty() && at > 0) { o.put("restart_why", why); o.put("restart_ago_s", Math.max(0, (System.currentTimeMillis() - at) / 1000)); }
       o.put("webview_ua", act.userAgent());
       JSONObject s = hw.sensorInfo();
       o.put("lux", s.opt("lux")); o.put("sensor", s.optString("name", "")); o.put("active", s.optBoolean("active"));
@@ -193,6 +198,13 @@ final class Bridge {
 
   // ------------------------------------------------------------ misc
   @JavascriptInterface public void reload() { if (trusted()) act.reloadPage(); }
+
+  /** Starts the whole app again (new process), for when reloading the page is not enough. */
+  @JavascriptInterface public void restart(String why) { if (trusted()) act.restartApp(why == null || why.isEmpty() ? "remote" : why); }
+
+  /** Heartbeat of the page, and the acknowledgement of a touch: what the self-restart watchdog listens to. */
+  @JavascriptInterface public void alive() { if (trusted()) act.pageAlive(); }
+  @JavascriptInterface public void touched() { if (trusted()) act.pageTouched(); }
 
   @JavascriptInterface public void openAndroidSettings() {
     if (!trusted()) return;

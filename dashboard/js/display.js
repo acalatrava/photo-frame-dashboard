@@ -200,6 +200,7 @@
     if (type === 'wake') S.wake('command');
     else if (type === 'sleep') S.sleepNow();
     else if (type === 'reload') { N.available ? N.reload() : location.reload(); }
+    else if (type === 'restart') { N.available ? N.restart('remote') : location.reload(); }
     else if (type === 'identify') App.toast(App.t('identify_toast', { name: App.esc((App.backend.cfg && App.backend.cfg.device.name) || '') }), { icon: 'bell', ms: 8000 });
   });
 })();

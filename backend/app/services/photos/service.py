@@ -27,7 +27,9 @@ except Exception:  # noqa: BLE001
 
 Image.MAX_IMAGE_PIXELS = 120_000_000
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "MPO", "HEIF", "HEIC"}
-SIZES = {"master": (2560, 2560, 90), "screen": (1280, 800, 82), "thumb": (400, 400, 75)}
+# "full" is what the frames show. Some panels are 1920 wide, so the old 1280 "screen" copy looked soft when stretched;
+# it stays for the admin panel. Copies of photos added before "full" existed are made from the master on first request.
+SIZES = {"master": (2560, 2560, 90), "full": (1920, 1200, 86), "screen": (1280, 800, 82), "thumb": (400, 400, 75)}
 
 
 class PhotoError(Exception):
@@ -42,6 +44,24 @@ def file_path(album_id: str, photo_id: str, size: str) -> Path:
     if size not in SIZES:
         raise PhotoError("tamaño desconocido")
     return album_dir(album_id) / f"{photo_id}.{size}.jpg"
+
+
+def ensure_size(photo: Photo, size: str) -> Path | None:
+    """Path of a copy of the photo, made from the master when it does not exist yet (None if that is not possible)."""
+    f = file_path(photo.album_id, photo.id, size)
+    if f.exists():
+        return f
+    master = file_path(photo.album_id, photo.id, "master")
+    if size == "master" or not master.exists():
+        return None
+    try:
+        w, h, q = SIZES[size]
+        with Image.open(master) as img:
+            img.load()
+            _save_jpeg(img, f, (w, h), q)
+    except (OSError, Image.DecompressionBombError):
+        return None
+    return f
 
 
 def create_album(db: Session, name: str) -> Album:
@@ -157,6 +177,6 @@ def device_photos(db: Session, device: Device, album_id: str | None, limit: int 
     for p in rows:
         d = photo_dict(p)
         d["thumb"] = signed_url(device, p, "thumb")
-        d["screen"] = signed_url(device, p, "screen")
+        d["screen"] = signed_url(device, p, "full")
         out.append(d)
     return out

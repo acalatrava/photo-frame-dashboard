@@ -181,10 +181,10 @@ register("update_device", "Cambia el nombre o la configuración de un marco. `co
          "\"layout\":{\"calendar_mode\":\"week\"}}. El marco lo aplica al momento.",
          obj({"device_id": DEV, "name": S, "config_patch": {"type": "object"}}, ["device_id"]), _update_device,
          idempotent=True)
-rest("send_device_command", "Envía una orden a un marco: wake (encender pantalla), sleep, reload (recargar), identify "
+rest("send_device_command", "Envía una orden a un marco: wake (encender pantalla), sleep, reload (recargar la página), restart (reiniciar la app entera), identify "
      "(mostrar quién es) o update (comprobar e instalar la actualización de la app).", "POST",
      f"{A}/devices/{{device_id}}/command",
-     {"device_id": DEV, "type": {"type": "string", "enum": ["wake", "sleep", "reload", "identify", "update"]}},
+     {"device_id": DEV, "type": {"type": "string", "enum": ["wake", "sleep", "reload", "restart", "identify", "update"]}},
      ("device_id", "type"))
 rest("revoke_device", "Revoca un marco: deja de funcionar y tendrá que emparejarse de nuevo.", "DELETE",
      f"{A}/devices/{{device_id}}", {"device_id": DEV}, ("device_id",), destructive=True)
